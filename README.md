@@ -1,1 +1,64 @@
-# ProductStudio26
+# Serona: outside records, without the fax
+
+A clickable demo of a portal that replaces faxing for hospital-to-hospital record requests. All patients, staff and hospitals are fake. Email, delivery and document parsing are mocked.
+
+## Run it
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+```
+
+Requires Node 22.5+ (uses the built-in `node:sqlite`). The database seeds itself on first load into `data/`.
+To start over: **Demo controls → Reset demo data**, or stop the server and run `npm run reset`.
+
+## The two sides
+
+- **Mercy Ridge (HSP1)**: the requesting unit. Dashboard, new request, request timeline, review & file, patient pages, notifications, mock inbox.
+- **Other hospital (HSP2)**: no account. Opens a secure link (`/r/<token>`) from the mock email, sees what's requested and the signed UMRF, uploads records, marks them sent.
+
+Use the **user menu** (top right) to switch between unit clerks, nurses and doctors. Each sees their own notifications and only patients they're on the care team for.
+
+## A 3-minute demo script
+
+1. **Dashboard**: active requests sorted by how long they've waited. Raymond Osei is overdue (not opened), Lucía Fernández's send bounced.
+2. **Resend**: click *Resend* on Fernández. Open the request to pick a different verified contact instead.
+3. **New request**: *New request* → Marisol Vega → *Prior abdominal surgery* preset → St. Agnes → *Use sample form* (or *Take photo* on a phone) → Send.
+4. **Be HSP2**: on the request page click *Open HSP2's secure link*. The status flips to *Opened*. Pick *Scanned paper chart*, uncheck one item to create a gap, *Mark records sent*.
+5. **Review**: back on Mercy Ridge, *Review & file*. Each document has a suggested label and confidence. Correct one if you like, *Confirm all*, *File to patient page*.
+6. **Gap**: the patient page shows each requested item checked off, with the missing one in red.
+7. **Flag**: switch to *Dr. Priya Raman* → *Flag records* → follow-up request is created, pre-filled. Switch back to a clerk and *Send now*.
+8. **Share**: switch to *Dr. Owen Hart*, open Eleanor Whitfield: locked. Switch to anyone on her team → *Share with a teammate*.
+
+## Demo controls (bottom-right button)
+
+| Control | What it does |
+| --- | --- |
+| +1h / +4h / +12h / +24h | Fast-forwards the demo clock. Waiting timers and escalations update. |
+| Escalation windows | Hours before Serona prompts a reminder (not opened / no records after opening). |
+| HSP2 opens | Simulates the other hospital opening the link. |
+| Delivery fails | Simulates a bounce on the selected request. |
+| Sends paper-chart scan / electronic files | Simulates HSP2 uploading a sample packet. |
+| Open HSP2's secure link | Opens the no-account HSP2 page. |
+| Fail the next send | The next send or resend will bounce. |
+| Reset demo data | Re-seeds everything and resets the clock. |
+
+## Where the real things plug in
+
+| Concern | Mock today | Replace in |
+| --- | --- | --- |
+| Login / roles | Cookie + user switcher | `src/lib/session.ts` |
+| Email | Rows in `emails` (mock inbox) | `src/lib/services/email.ts` |
+| Secure-link delivery | Fails only when armed | `src/lib/services/delivery.ts` |
+| Document parsing | Keyword/title heuristics on PDF text, filename fallback | `src/lib/classifier/` (implement `DocumentClassifier`) |
+| File storage | Local `data/uploads` | `src/lib/services/storage.ts` |
+| E-signature for consent | Uploaded photo/PDF of the paper UMRF | `createRequest` in `src/lib/workflow.ts` |
+
+All state changes go through `src/lib/workflow.ts`, which writes the audit log, notifications and emails.
+
+## Decisions made along the way
+
+- Added a **Filed** status after *Records sent*, for when labels have been confirmed and documents are on the patient page.
+- Follow-ups from a flag are created as **Ready to send** drafts so the unit clerk sends them with one tap.
+- Only nurses and doctors can flag records. Anyone on the care team can share access.
+- Emails only include patient initials. Details are behind the secure link.

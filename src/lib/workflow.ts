@@ -1,0 +1,609 @@
+import { all, get, insert, transaction, update } from "./db";
+import { newId, newToken } from "./ids";
+import { escalationSettings, now } from "./clock";
+import { getClassifier, type ClassificationResult } from "./classifier";
+import { extractPdfPages } from "./classifier/pdfText";
+import { coverage, matchItem } from "./coverage";
+import { recordTypeLabel } from "./recordTypes";
+import { escalationFor } from "./status";
+import { deliverSecureLink } from "./services/delivery";
+import { sendEmail } from "./services/email";
+import { notifyUsers } from "./services/notify";
+import { guessMime, saveFile } from "./services/storage";
+import * as repo from "./repo";
+import type { DocumentSource, EventType, FlagType, Patient, RecordRequest, RequestItem, User } from "./types";
+
+export const patientName = (p: Pick<Patient, "firstName" | "lastName">) => `${p.firstName} ${p.lastName}`;
+export const patientShort = (p: Pick<Patient, "firstName" | "lastName">) => `${p.firstName[0]}. ${p.lastName}`;
+const initials = (p: Pick<Patient, "firstName" | "lastName">) => `${p.firstName[0]}.${p.lastName[0]}.`;
+
+export interface Actor {
+  name: string;
+  id?: string | null;
+}
+
+export function logEvent(e: {
+  type: EventType;
+  message: string;
+  actor: Actor;
+  requestId?: string | null;
+  patientId?: string | null;
+  detail?: string | null;
+  at?: number;
+}) {
+  insert("events", {
+    id: newId("ev"),
+    requestId: e.requestId ?? null,
+    patientId: e.patientId ?? null,
+    at: e.at ?? now(),
+    type: e.type,
+    actorName: e.actor.name,
+    actorId: e.actor.id ?? null,
+    message: e.message,
+    detail: e.detail ?? null,
+  });
+}
+
+function load(requestId: string) {
+  const request = repo.requestById(requestId);
+  if (!request) throw new Error(`Request ${requestId} not found`);
+  const patient = repo.patientById(request.patientId)!;
+  const facility = repo.facilityById(request.facilityId)!;
+  const contact = repo.contactById(request.contactId)!;
+  return { request, patient, facility, contact };
+}
+
+/** Unit clerks on the care team, plus whoever created the request. */
+function clerksFor(request: RecordRequest): string[] {
+  const team = repo.careTeam(request.patientId);
+  return [request.createdById, ...team.filter((u) => u.role === "uc").map((u) => u.id)].filter((id) => repo.userById(id)?.role === "uc");
+}
+
+function requesterEmail(request: RecordRequest) {
+  const creator = repo.userById(request.createdById);
+  const uc = creator?.role === "uc" ? creator : repo.userById(clerksFor(request)[0] ?? "") ?? creator;
+  return uc!;
+}
+
+export function grantAccess(patientId: string, userId: string, by: User | null, opts: { at?: number; note?: string; silent?: boolean } = {}) {
+  if (repo.hasAccess(userId, patientId)) return false;
+  const at = opts.at ?? now();
+  insert("accessGrants", { id: newId("ag"), patientId, userId, grantedById: by?.id ?? null, grantedAt: at, note: opts.note ?? null });
+  if (by && !opts.silent) {
+    const patient = repo.patientById(patientId)!;
+    const user = repo.userById(userId)!;
+    logEvent({
+      type: "access_granted",
+      patientId,
+      actor: by,
+      at,
+      message: `${by.name} shared this patient's records with ${user.name} (${user.title})`,
+      detail: opts.note,
+    });
+    notifyUsers([userId], {
+      kind: "access_granted",
+      title: `${by.name} shared a patient with you`,
+      body: `You now have access to ${patientName(patient)}'s outside records.${opts.note ? ` "${opts.note}"` : ""}`,
+      href: `/patients/${patientId}`,
+      patientId,
+      at,
+    });
+  }
+  return true;
+}
+
+function nextCode(): string {
+  const row = get<{ code: string }>("SELECT code FROM requests ORDER BY CAST(SUBSTR(code, 4) AS INTEGER) DESC LIMIT 1");
+  const n = row ? Number(row.code.slice(3)) + 1 : 1040;
+  return `SR-${n}`;
+}
+
+export interface UploadedFile {
+  bytes: Uint8Array;
+  filename: string;
+  mimeType: string;
+}
+
+function storeDocument(
+  file: UploadedFile,
+  meta: { requestId: string; patientId: string; kind: "umrf" | "received"; source: DocumentSource; uploadedBy: string; at: number },
+) {
+  const mimeType = file.mimeType || guessMime(file.filename);
+  const pageCount = mimeType === "application/pdf" ? extractPdfPages(file.bytes).pageCount : 1;
+  const id = newId("doc");
+  insert("documents", {
+    id,
+    requestId: meta.requestId,
+    patientId: meta.patientId,
+    kind: meta.kind,
+    filename: file.filename,
+    mimeType,
+    size: file.bytes.byteLength,
+    storedName: saveFile(file.bytes, file.filename),
+    pageCount,
+    source: meta.source,
+    uploadedAt: meta.at,
+    uploadedBy: meta.uploadedBy,
+  });
+  return { id, pageCount, mimeType };
+}
+
+export interface NewRequestInput {
+  patientId: string;
+  facilityId: string;
+  contactId: string;
+  orderingDoctorId: string;
+  nurseId?: string | null;
+  orderNote?: string | null;
+  items: { recordType: string; dateFrom: string; dateTo: string; note?: string | null }[];
+  umrf: (UploadedFile & { source: DocumentSource }) | { reuseDocumentId: string };
+  parentId?: string | null;
+}
+
+export function createRequest(input: NewRequestInput, actor: User, opts: { at?: number; send?: boolean } = {}): string {
+  const at = opts.at ?? now();
+  const id = newId("req");
+  const code = nextCode();
+  return transaction(() => {
+    insert("requests", {
+      id,
+      code,
+      patientId: input.patientId,
+      facilityId: input.facilityId,
+      contactId: input.contactId,
+      status: "draft",
+      createdById: actor.id,
+      orderingDoctorId: input.orderingDoctorId,
+      nurseId: input.nurseId ?? null,
+      orderNote: input.orderNote ?? null,
+      createdAt: at,
+      attempts: 0,
+      token: newToken(),
+      parentId: input.parentId ?? null,
+    });
+    input.items.forEach((item, position) =>
+      insert("requestItems", { id: newId("it"), requestId: id, recordType: item.recordType, dateFrom: item.dateFrom, dateTo: item.dateTo, note: item.note || null, position }),
+    );
+    const umrfId =
+      "reuseDocumentId" in input.umrf
+        ? input.umrf.reuseDocumentId
+        : storeDocument(input.umrf, { requestId: id, patientId: input.patientId, kind: "umrf", source: input.umrf.source, uploadedBy: actor.name, at }).id;
+    update("requests", id, { umrfDocumentId: umrfId });
+
+    for (const userId of [actor.id, input.orderingDoctorId, input.nurseId]) {
+      if (userId) grantAccess(input.patientId, userId, null, { at });
+    }
+
+    const facility = repo.facilityById(input.facilityId)!;
+    logEvent({
+      type: "created",
+      requestId: id,
+      patientId: input.patientId,
+      actor,
+      at,
+      message: input.parentId
+        ? `Follow-up prepared for ${facility.name}`
+        : `Request created for ${facility.name} with signed UMRF attached`,
+    });
+
+    if (opts.send) dispatch(id, actor, "initial", { at });
+    return id;
+  });
+}
+
+export type DispatchKind = "initial" | "resend" | "reminder";
+
+/** Sends (or re-sends) the secure link to an HSP2 contact and records the attempt. */
+export function dispatch(requestId: string, actor: Actor, kind: DispatchKind, opts: { contactId?: string; at?: number } = {}) {
+  const at = opts.at ?? now();
+  let { request, patient, facility, contact } = load(requestId);
+  if (opts.contactId && opts.contactId !== contact.id) {
+    const next = repo.contactById(opts.contactId);
+    if (!next || next.facilityId !== facility.id) throw new Error("Contact is not part of this facility's verified directory");
+    update("requests", requestId, { contactId: next.id });
+    contact = next;
+  }
+
+  const attempt = request.attempts + 1;
+  const result = deliverSecureLink(contact);
+  const to = `${contact.name} (${contact.department})`;
+
+  if (!result.ok) {
+    update("requests", requestId, { status: "send_failed", failureReason: result.reason, attempts: attempt, lastSentAt: at });
+    logEvent({ type: "send_failed", requestId, patientId: patient.id, actor: { name: "Serona delivery" }, at, message: `Attempt ${attempt} to ${to} failed`, detail: result.reason });
+    notifyUsers(clerksFor(request), {
+      kind: "send_failed",
+      title: `Send failed: ${request.code}`,
+      body: `${facility.shortName} didn't receive the request for ${patientShort(patient)}. Resend or pick another contact.`,
+      href: `/requests/${requestId}`,
+      requestId,
+      patientId: patient.id,
+      at,
+    });
+    const uc = requesterEmail(request);
+    sendEmail({
+      side: "hsp1",
+      toName: uc.name,
+      toEmail: uc.email,
+      subject: `Delivery failed: ${request.code} to ${facility.shortName}`,
+      body: `We couldn't deliver records request ${request.code} to ${to} at ${facility.name}.\n\n${result.reason}\n\nYou can resend in one tap, or choose a different verified contact.`,
+      ctaLabel: "Resend request",
+      ctaHref: `/requests/${requestId}`,
+      requestId,
+      at,
+    });
+    return result;
+  }
+
+  const status = request.status === "opened" ? "opened" : "sent";
+  update("requests", requestId, {
+    status,
+    attempts: attempt,
+    lastSentAt: at,
+    nudgedAt: at,
+    escalatedAt: null,
+    failureReason: null,
+    sentAt: request.sentAt ?? at,
+  });
+
+  const type: EventType = kind === "initial" ? "sent" : kind === "reminder" ? "reminder" : "resent";
+  const verb = kind === "initial" ? "Sent" : kind === "reminder" ? "Reminder sent" : "Resent";
+  logEvent({
+    type,
+    requestId,
+    patientId: patient.id,
+    actor,
+    at,
+    message: `${verb} to ${to} at ${facility.shortName}${attempt > 1 ? ` (attempt ${attempt})` : ""}`,
+    detail: `Secure link delivered to ${contact.email}`,
+  });
+
+  const home = repo.homeFacility();
+  const subject =
+    kind === "reminder"
+      ? `Reminder: records request ${request.code} is still waiting`
+      : kind === "resend"
+        ? `Records request ${request.code} from ${home.shortName} (resent)`
+        : `New records request ${request.code} from ${home.shortName}`;
+  const lead =
+    kind === "reminder"
+      ? `${home.name} is still waiting on records for patient ${initials(patient)} (request ${request.code}). The patient is currently admitted and care is waiting on these records.`
+      : `${home.name} (5 West) is requesting medical records for patient ${initials(patient)}, who is currently admitted. A signed Universal Medical Request Form is attached.`;
+  sendEmail({
+    side: "hsp2",
+    toName: contact.name,
+    toEmail: contact.email,
+    subject,
+    body: `Hi ${contact.name.split(" ")[0]},\n\n${lead}\n\nOpen the secure link to see what's needed and upload the records. You don't need an account. Patient details are only shown behind the link, never in email.\n\nThis link was sent to you as a verified contact for ${facility.name}.`,
+    ctaLabel: "Open secure request",
+    ctaHref: `/r/${request.token}`,
+    requestId,
+    at,
+  });
+  return result;
+}
+
+export function sendDraft(requestId: string, actor: User) {
+  const { request } = load(requestId);
+  if (request.status !== "draft") return;
+  dispatch(requestId, actor, "initial");
+}
+
+export function resend(requestId: string, actor: User, opts: { contactId?: string; reminder?: boolean } = {}) {
+  const { request } = load(requestId);
+  const kind: DispatchKind = opts.reminder && (request.status === "sent" || request.status === "opened") ? "reminder" : "resend";
+  return dispatch(requestId, actor, kind, { contactId: opts.contactId });
+}
+
+/** The HSP2 contact opened the secure link. */
+export function markOpened(token: string, opts: { at?: number } = {}) {
+  const request = repo.requestByToken(token);
+  if (!request || !["sent", "send_failed"].includes(request.status)) return false;
+  const at = opts.at ?? now();
+  const { patient, facility, contact } = load(request.id);
+  update("requests", request.id, { status: "opened", openedAt: at, nudgedAt: at, escalatedAt: null, failureReason: null, sentAt: request.sentAt ?? at });
+  logEvent({ type: "opened", requestId: request.id, patientId: patient.id, actor: { name: contact.name }, at, message: `Opened by ${contact.name} at ${facility.shortName}` });
+  notifyUsers(clerksFor(request), {
+    kind: "opened",
+    title: `${facility.shortName} opened ${request.code}`,
+    body: `${contact.name} is looking at the request for ${patientShort(patient)}.`,
+    href: `/requests/${request.id}`,
+    requestId: request.id,
+    patientId: patient.id,
+    at,
+  });
+  const uc = requesterEmail(request);
+  sendEmail({
+    side: "hsp1",
+    toName: uc.name,
+    toEmail: uc.email,
+    subject: `${facility.shortName} opened ${request.code}`,
+    body: `${contact.name} (${contact.department}, ${facility.name}) opened your records request for ${patientShort(patient)}. We'll let you know the moment records are sent.`,
+    ctaLabel: "View request",
+    ctaHref: `/requests/${request.id}`,
+    requestId: request.id,
+    at,
+  });
+  return true;
+}
+
+export function simulateFailure(requestId: string) {
+  const { request, patient, facility, contact } = load(requestId);
+  if (!["sent", "draft"].includes(request.status)) return;
+  const at = now();
+  const reason = `Delivery to ${contact.email} bounced: the recipient mail server did not respond after 3 attempts.`;
+  update("requests", requestId, { status: "send_failed", failureReason: reason, lastSentAt: at, attempts: Math.max(1, request.attempts) });
+  logEvent({ type: "send_failed", requestId, patientId: patient.id, actor: { name: "Serona delivery" }, at, message: `Delivery to ${contact.name} (${contact.department}) failed`, detail: reason });
+  notifyUsers(clerksFor(request), {
+    kind: "send_failed",
+    title: `Send failed: ${request.code}`,
+    body: `${facility.shortName} didn't receive the request for ${patientShort(patient)}. Resend or pick another contact.`,
+    href: `/requests/${requestId}`,
+    requestId,
+    patientId: patient.id,
+    at,
+  });
+  const uc = requesterEmail(request);
+  sendEmail({
+    side: "hsp1",
+    toName: uc.name,
+    toEmail: uc.email,
+    subject: `Delivery failed: ${request.code} to ${facility.shortName}`,
+    body: `We couldn't deliver records request ${request.code} to ${contact.name} at ${facility.name}.\n\n${reason}\n\nYou can resend in one tap, or choose a different verified contact.`,
+    ctaLabel: "Resend request",
+    ctaHref: `/requests/${requestId}`,
+    requestId,
+    at,
+  });
+}
+
+export type IncomingFile = UploadedFile & { source?: DocumentSource };
+export type ClassifiedFile = { file: IncomingFile; result: ClassificationResult };
+
+/** HSP2 uploads records through the secure link and marks them sent. */
+export async function submitRecords(token: string, files: IncomingFile[], sender: { name: string; note?: string | null }) {
+  const classifier = getClassifier();
+  const classified = await Promise.all(
+    files.map(async (file) => ({
+      file,
+      result: await classifier.classify({ filename: file.filename, mimeType: file.mimeType || guessMime(file.filename), bytes: file.bytes }),
+    })),
+  );
+  recordSubmission(token, classified, sender);
+}
+
+export function recordSubmission(token: string, classified: ClassifiedFile[], sender: { name: string; note?: string | null }, opts: { at?: number } = {}) {
+  const request = repo.requestByToken(token);
+  if (!request) throw new Error("Unknown link");
+  if (!["sent", "opened", "send_failed"].includes(request.status)) throw new Error("This request is no longer accepting uploads");
+  if (classified.length === 0) throw new Error("Attach at least one file");
+
+  if (request.status !== "opened") markOpened(token, { at: opts.at });
+  const at = opts.at ?? now();
+  const { patient, facility } = load(request.id);
+  const files = classified.map((c) => c.file);
+
+  let pages = 0;
+  transaction(() => {
+    for (const { file, result } of classified) {
+      const doc = storeDocument(file, { requestId: request.id, patientId: patient.id, kind: "received", source: file.source ?? "hsp2", uploadedBy: `${sender.name}, ${facility.shortName}`, at });
+      pages += doc.pageCount;
+      for (const s of result.segments) {
+        insert("segments", {
+          id: newId("sg"),
+          documentId: doc.id,
+          requestId: request.id,
+          patientId: patient.id,
+          pageStart: s.pageStart,
+          pageEnd: s.pageEnd,
+          suggestedType: s.recordType,
+          confidence: s.confidence,
+          suggestedDate: s.documentDate,
+          rationale: s.rationale,
+          recordType: s.recordType,
+          documentDate: s.documentDate,
+          status: "pending",
+        });
+      }
+    }
+    update("requests", request.id, { status: "records_sent", recordsSentAt: at, hsp2Note: sender.note || null, hsp2SenderName: sender.name, escalatedAt: null });
+    logEvent({
+      type: "records_sent",
+      requestId: request.id,
+      patientId: patient.id,
+      actor: { name: sender.name },
+      at,
+      message: `${facility.shortName} sent ${files.length} file${files.length === 1 ? "" : "s"} (${pages} page${pages === 1 ? "" : "s"})`,
+      detail: sender.note || null,
+    });
+
+    notifyUsers(
+      repo.careTeam(patient.id).map((u) => u.id),
+      {
+        kind: "records_arrived",
+        title: `Records arrived: ${patientShort(patient)}`,
+        body: `${facility.shortName} sent ${pages} page${pages === 1 ? "" : "s"} for ${request.code}. Confirm the labels to file them on the patient page.`,
+        href: `/requests/${request.id}/review`,
+        requestId: request.id,
+        patientId: patient.id,
+        at,
+      },
+    );
+    const uc = requesterEmail(request);
+    sendEmail({
+      side: "hsp1",
+      toName: uc.name,
+      toEmail: uc.email,
+      subject: `Records received for ${request.code}`,
+      body: `${sender.name} at ${facility.name} sent ${files.length} file${files.length === 1 ? "" : "s"} (${pages} pages) for ${patientShort(patient)}.${sender.note ? `\n\nTheir note: "${sender.note}"` : ""}\n\nReview the suggested labels to file them on the patient page.`,
+      ctaLabel: "Review records",
+      ctaHref: `/requests/${request.id}/review`,
+      requestId: request.id,
+      at,
+    });
+    const contact = repo.contactById(request.contactId)!;
+    sendEmail({
+      side: "hsp2",
+      toName: contact.name,
+      toEmail: contact.email,
+      subject: `Delivered: records for request ${request.code}`,
+      body: `Thanks, ${sender.name.split(" ")[0]}. ${repo.homeFacility().name} has received ${files.length} file${files.length === 1 ? "" : "s"} for request ${request.code}. No need to call to confirm; they've been notified.`,
+      requestId: request.id,
+      at,
+    });
+  });
+}
+
+export interface LabelDecision {
+  segmentId: string;
+  recordType: string;
+  documentDate: string | null;
+}
+
+/** Applies the reviewer's confirmed labels and files everything to the patient page. */
+export function fileRecords(requestId: string, decisions: LabelDecision[], actor: User, opts: { at?: number } = {}) {
+  const at = opts.at ?? now();
+  const { request, patient, facility } = load(requestId);
+  if (request.status !== "records_sent") throw new Error("Nothing to file on this request");
+  const items = repo.itemsFor(requestId);
+
+  transaction(() => {
+    for (const d of decisions) {
+      const item = matchItem(items, d.recordType, d.documentDate);
+      update("segments", d.segmentId, {
+        recordType: d.recordType,
+        documentDate: d.documentDate || null,
+        status: "filed",
+        requestItemId: item?.id ?? null,
+        reviewedById: actor.id,
+        reviewedAt: at,
+      });
+    }
+    update("requests", requestId, { status: "filed", filedAt: at });
+
+    const cov = coverage(items, repo.segmentsFor(requestId));
+    const corrected = decisions.filter((d) => {
+      const s = get<{ suggestedType: string }>("SELECT suggestedType FROM segments WHERE id = :id", { id: d.segmentId });
+      return s && s.suggestedType !== d.recordType;
+    }).length;
+    const gapText = cov.gaps.length
+      ? `Missing: ${cov.gaps.map((g) => recordTypeLabel(g.item.recordType)).join(", ")}.`
+      : "Everything requested was received.";
+    logEvent({
+      type: "filed",
+      requestId,
+      patientId: patient.id,
+      actor,
+      at,
+      message: `Filed ${decisions.length} document${decisions.length === 1 ? "" : "s"} to the patient page (${cov.received} of ${cov.total} requested items)`,
+      detail: `${corrected ? `${corrected} label${corrected === 1 ? "" : "s"} corrected during review. ` : ""}${gapText}`,
+    });
+    notifyUsers(
+      repo.careTeam(patient.id).filter((u) => u.id !== actor.id).map((u) => u.id),
+      {
+        kind: "filed",
+        title: `Outside records filed: ${patientShort(patient)}`,
+        body: `${cov.received} of ${cov.total} requested items from ${facility.shortName} are on the patient page. ${gapText}`,
+        href: `/patients/${patient.id}#${request.code}`,
+        requestId,
+        patientId: patient.id,
+        at,
+      },
+    );
+  });
+}
+
+export interface FlagInput {
+  type: FlagType;
+  itemIds: string[];
+  extraItems: { recordType: string; dateFrom: string; dateTo: string; note?: string | null }[];
+  note: string;
+}
+
+/** A clinician says the records are wrong or incomplete; prepares a linked follow-up for the clerk to send. */
+export function flagRequest(requestId: string, input: FlagInput, actor: User, opts: { at?: number } = {}): string {
+  const at = opts.at ?? now();
+  const { request, patient, facility } = load(requestId);
+  const items = repo.itemsFor(requestId);
+  const carried = items
+    .filter((i) => input.itemIds.includes(i.id))
+    .map((i: RequestItem) => ({ recordType: i.recordType, dateFrom: i.dateFrom, dateTo: i.dateTo, note: i.note }));
+  const followItems = [...carried, ...input.extraItems];
+  if (followItems.length === 0) throw new Error("Choose at least one record to ask for again");
+
+  return transaction(() => {
+    update("requests", requestId, { flagType: input.type, flagNote: input.note || null, flaggedById: actor.id, flaggedAt: at });
+    const label = input.type === "incorrect" ? "incorrect records" : "more records needed";
+    logEvent({
+      type: "flagged",
+      requestId,
+      patientId: patient.id,
+      actor,
+      at,
+      message: `${actor.name} flagged this set: ${label}`,
+      detail: input.note || null,
+    });
+
+    const childId = createRequest(
+      {
+        patientId: patient.id,
+        facilityId: facility.id,
+        contactId: request.contactId,
+        orderingDoctorId: request.orderingDoctorId,
+        nurseId: request.nurseId,
+        orderNote: `Follow-up to ${request.code}${input.note ? `: ${input.note}` : ""}`,
+        items: followItems,
+        umrf: { reuseDocumentId: request.umrfDocumentId! },
+        parentId: request.id,
+      },
+      actor,
+      { at },
+    );
+    const child = repo.requestById(childId)!;
+    logEvent({
+      type: "followup_created",
+      requestId,
+      patientId: patient.id,
+      actor,
+      at,
+      message: `Follow-up ${child.code} prepared with ${followItems.length} item${followItems.length === 1 ? "" : "s"}`,
+    });
+    notifyUsers(clerksFor(request), {
+      kind: "followup",
+      title: `Follow-up ready to send: ${child.code}`,
+      body: `${actor.name} flagged ${request.code} for ${patientShort(patient)} (${label}). Everything is pre-filled. Review and send.`,
+      href: `/requests/${childId}`,
+      requestId: childId,
+      patientId: patient.id,
+      at,
+    });
+    return childId;
+  });
+}
+
+/** Creates escalation events and notifications for requests that crossed a window. Safe to call often. */
+export function syncEscalations() {
+  const t = now();
+  const windows = escalationSettings();
+  const candidates = all<RecordRequest>("SELECT * FROM requests WHERE status IN ('sent', 'opened') AND escalatedAt IS NULL");
+  for (const r of candidates) {
+    const esc = escalationFor(r, t, windows);
+    if (!esc) continue;
+    const { patient, facility, contact } = load(r.id);
+    update("requests", r.id, { escalatedAt: t });
+    const msg =
+      esc.kind === "not_opened"
+        ? `Not opened within ${esc.windowHours}h. Reminder suggested.`
+        : `No records within ${esc.windowHours}h of being opened. Follow-up suggested.`;
+    logEvent({ type: "escalated", requestId: r.id, patientId: patient.id, actor: { name: "Serona" }, at: t, message: msg });
+    notifyUsers(clerksFor(r), {
+      kind: "escalation",
+      title: esc.kind === "not_opened" ? `${facility.shortName} hasn't opened ${r.code}` : `Still waiting on ${facility.shortName}: ${r.code}`,
+      body: `${patientShort(patient)}: ${esc.kind === "not_opened" ? `no one has opened the request in ${esc.windowHours}h.` : `opened but nothing sent in ${esc.windowHours}h.`} Send a reminder to ${contact.name} or try another contact.`,
+      href: `/requests/${r.id}`,
+      requestId: r.id,
+      patientId: patient.id,
+      at: t,
+    });
+  }
+}
