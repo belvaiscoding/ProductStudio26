@@ -1,6 +1,7 @@
 import { all, get } from "./db";
 import type {
   AccessGrant,
+  AccessRequest,
   AppNotification,
   AuditEvent,
   Contact,
@@ -62,6 +63,23 @@ export const notificationsFor = (userId: string, limit = 50) =>
   all<AppNotification>("SELECT * FROM notifications WHERE userId = :userId ORDER BY at DESC, rowid DESC LIMIT :limit", { userId, limit });
 export const unreadCount = (userId: string) =>
   get<{ n: number }>("SELECT COUNT(*) AS n FROM notifications WHERE userId = :userId AND readAt IS NULL", { userId })!.n;
+
+export const accessRequestById = (id: string) => get<AccessRequest>("SELECT * FROM accessRequests WHERE id = :id", { id });
+
+/** The requester's most recent request for this patient (any status). */
+export const latestAccessRequest = (userId: string, patientId: string) =>
+  get<AccessRequest>("SELECT * FROM accessRequests WHERE requesterId = :userId AND patientId = :patientId ORDER BY createdAt DESC, rowid DESC LIMIT 1", { userId, patientId });
+
+export const pendingAccessRequests = (patientId: string) =>
+  all<AccessRequest>("SELECT * FROM accessRequests WHERE patientId = :patientId AND status = 'pending' ORDER BY createdAt", { patientId });
+
+/** Pending requests on patients this user is on the care team for, so they can decide. */
+export const pendingAccessRequestsFor = (userId: string) =>
+  all<AccessRequest>(
+    `SELECT ar.* FROM accessRequests ar JOIN accessGrants g ON g.patientId = ar.patientId AND g.userId = :userId
+     WHERE ar.status = 'pending' ORDER BY ar.createdAt`,
+    { userId },
+  );
 
 export const grantsFor = (patientId: string) =>
   all<AccessGrant>("SELECT * FROM accessGrants WHERE patientId = :patientId ORDER BY grantedAt", { patientId });

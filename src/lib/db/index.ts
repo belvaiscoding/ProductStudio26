@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS requests (
   orderNote TEXT, createdAt INTEGER NOT NULL, sentAt INTEGER, lastSentAt INTEGER, openedAt INTEGER,
   recordsSentAt INTEGER, filedAt INTEGER, nudgedAt INTEGER, escalatedAt INTEGER,
   attempts INTEGER NOT NULL DEFAULT 0, token TEXT NOT NULL UNIQUE, parentId TEXT,
-  flagType TEXT, flagNote TEXT, flaggedById TEXT, flaggedAt INTEGER,
+  flagType TEXT, flagReason TEXT, flagNote TEXT, flaggedById TEXT, flaggedAt INTEGER,
   hsp2Note TEXT, hsp2SenderName TEXT, umrfDocumentId TEXT, failureReason TEXT
 );
 CREATE TABLE IF NOT EXISTS requestItems (
@@ -70,8 +70,19 @@ CREATE TABLE IF NOT EXISTS accessGrants (
   id TEXT PRIMARY KEY, patientId TEXT NOT NULL, userId TEXT NOT NULL, grantedById TEXT,
   grantedAt INTEGER NOT NULL, note TEXT, UNIQUE (patientId, userId)
 );
+CREATE TABLE IF NOT EXISTS accessRequests (
+  id TEXT PRIMARY KEY, patientId TEXT NOT NULL REFERENCES patients(id), requesterId TEXT NOT NULL REFERENCES users(id),
+  reason TEXT NOT NULL, note TEXT, status TEXT NOT NULL DEFAULT 'pending', createdAt INTEGER NOT NULL,
+  decidedById TEXT, decidedAt INTEGER
+);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `;
+
+/** Columns added after the first release. Older demo databases get them on next open. */
+function migrate(conn: DatabaseSync) {
+  const requestCols = conn.prepare("PRAGMA table_info(requests)").all() as { name: string }[];
+  if (!requestCols.some((c) => c.name === "flagReason")) conn.exec("ALTER TABLE requests ADD COLUMN flagReason TEXT");
+}
 
 const g = globalThis as unknown as { __seronaDb?: DatabaseSync };
 
@@ -81,6 +92,7 @@ export function db(): DatabaseSync {
   const conn = new DatabaseSync(DB_PATH);
   conn.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
   conn.exec(SCHEMA);
+  migrate(conn);
   g.__seronaDb = conn;
   const { n } = conn.prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number };
   if (n === 0) {

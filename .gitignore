@@ -3,4 +3,5 @@ node_modules
 next-env.d.ts
 data
 *.tsbuildinfo
+.test-run
 .DS_Store

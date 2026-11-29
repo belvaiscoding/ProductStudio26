@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { AlertTriangle, BellRing, Check, Eye, FilePlus2, FileCheck2, Flag, Inbox, Send, Share2, Sparkles, Timer, RefreshCw } from "lucide-react";
+import { AlertTriangle, BellRing, Check, Eye, FilePlus2, FileCheck2, Flag, Inbox, Send, Share2, Sparkles, Timer, RefreshCw, UserPlus, UserX } from "lucide-react";
 import { dateTime } from "@/lib/format";
 import type { AuditEvent, EventType, RecordRequest } from "@/lib/types";
 
@@ -51,6 +51,8 @@ const EVENT_ICONS: Record<EventType, { icon: typeof Send; className: string }> =
   flagged: { icon: Flag, className: "bg-rose-100 text-rose-700" },
   followup_created: { icon: FilePlus2, className: "bg-sky-100 text-sky-700" },
   access_granted: { icon: Share2, className: "bg-brand-100 text-brand-700" },
+  access_requested: { icon: UserPlus, className: "bg-sun-100 text-sun-500" },
+  access_denied: { icon: UserX, className: "bg-slate-100 text-slate-600" },
   escalated: { icon: Timer, className: "bg-orange-100 text-orange-700" },
 };
 

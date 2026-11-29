@@ -1,9 +1,10 @@
 import Link from "next/link";
 import clsx from "clsx";
-import { AlertTriangle, CheckCircle2, ChevronRight, Clock, FileStack, Hourglass, Inbox, Lock, Timer } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronRight, Clock, FileStack, Hourglass, Inbox, Lock, Search, Timer, UserPlus } from "lucide-react";
 import { Elapsed } from "@/components/clock";
+import { AccessRequests, type PendingItem } from "@/components/patients/AccessRequests";
 import { QuickAction } from "@/components/requests/QuickAction";
-import { Badge, Card, CardHeader, EmptyState, PageHeader, StatusChip, VerifiedBadge } from "@/components/ui";
+import { Badge, Card, CardHeader, EmptyState, PageHeader, StatusChip, VerifiedBadge, inputClass } from "@/components/ui";
 import { escalationSettings, now } from "@/lib/clock";
 import { coverage } from "@/lib/coverage";
 import { ago, duration } from "@/lib/format";
@@ -40,6 +41,13 @@ export default async function Dashboard() {
   const toReview = active.filter((x) => x.r.status === "records_sent");
   const longest = waiting.length ? Math.max(...waiting.map((x) => t - x.since)) : 0;
 
+  const accessItems: PendingItem[] = repo.pendingAccessRequestsFor(user.id).flatMap((ar) => {
+    const who = repo.userById(ar.requesterId);
+    const patient = repo.patientById(ar.patientId);
+    if (!who || !patient) return [];
+    return [{ id: ar.id, patientId: patient.id, patientLabel: patientName(patient), name: who.name, initials: who.initials, role: who.role, title: who.title, reason: ar.reason, note: ar.note, when: ago(ar.createdAt, t) }];
+  });
+
   return (
     <>
       <PageHeader
@@ -47,6 +55,30 @@ export default async function Dashboard() {
         title={`Good ${greeting(t)}, ${greetingName(user.name)}`}
         subtitle="Every outside-records request for your patients, sorted by how long it's been waiting."
       />
+
+      <form action="/patients" role="search" className="relative mb-6">
+        <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" aria-hidden />
+        <input
+          type="search"
+          name="q"
+          autoComplete="off"
+          placeholder="Find a patient: name, birth date, or MRN"
+          aria-label="Find a patient by name, birth date or MRN"
+          className={`${inputClass} h-12 pl-12 text-base`}
+        />
+      </form>
+
+      {accessItems.length > 0 && (
+        <Card className="animate-fade-up mb-6 overflow-hidden border-sun-300/70">
+          <div className="flex items-center gap-2 border-b border-sun-300/50 bg-sun-100/70 px-5 py-3">
+            <UserPlus className="size-4 text-sun-500" aria-hidden />
+            <h2 className="text-[15px] font-semibold text-slate-900">
+              {accessItems.length} {accessItems.length === 1 ? "person wants" : "people want"} to join a care team
+            </h2>
+          </div>
+          <AccessRequests items={accessItems} />
+        </Card>
+      )}
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat icon={<Hourglass className="size-4" />} label="Waiting on other hospitals" value={waiting.length} note={waiting.length ? `Longest ${duration(longest)}` : "Nothing outstanding"} tone="sky" />
@@ -71,11 +103,12 @@ export default async function Dashboard() {
               <span>Waiting</span>
               <span className="w-[8.5rem]" />
             </li>
-            {active.map(({ r, patient, facility, contact, items, escalation, since }) => (
+            {active.map(({ r, patient, facility, contact, items, escalation, since }, i) => (
               <li
                 key={r.id}
+                style={{ "--i": Math.min(i, 8) } as React.CSSProperties}
                 className={clsx(
-                  "group relative grid grid-cols-1 gap-3 px-5 py-4 transition-colors hover:bg-slate-50/80 lg:grid-cols-[1.4fr_1.3fr_1.3fr_1fr_0.8fr_auto] lg:items-center lg:gap-4",
+                  "animate-stagger group relative grid grid-cols-1 gap-3 px-5 py-4 transition-colors hover:bg-slate-50/80 lg:grid-cols-[1.4fr_1.3fr_1.3fr_1fr_0.8fr_auto] lg:items-center lg:gap-4",
                   (r.status === "send_failed" || escalation) && "bg-rose-50/30",
                 )}
               >
@@ -166,7 +199,11 @@ export default async function Dashboard() {
 
       {hidden > 0 && (
         <p className="mt-4 flex items-center gap-1.5 text-xs text-slate-500">
-          <Lock className="size-3.5" aria-hidden /> {hidden} more request{hidden > 1 ? "s" : ""} on this unit belong to patients you aren't on the care team for. A teammate can share access.
+          <Lock className="size-3.5" aria-hidden /> {hidden} more request{hidden > 1 ? "s" : ""} on this unit belong to patients you aren't on the care team for.{" "}
+          <Link href="/patients" className="font-medium text-brand-700 hover:underline">
+            Find a patient to request access
+          </Link>
+          .
         </p>
       )}
     </>

@@ -4,13 +4,14 @@ import clsx from "clsx";
 import { AlertTriangle, ArrowRight, CheckCircle2, ChevronLeft, ClipboardCheck, ExternalLink, FileText, Flag, Hourglass, Link2, Mail, Timer } from "lucide-react";
 import { Elapsed } from "@/components/clock";
 import { DocPreview } from "@/components/DocPreview";
-import { Locked } from "@/components/Locked";
+import { AccessGate } from "@/components/AccessGate";
 import { SendControls } from "@/components/requests/RequestActions";
 import { AuditLog, StatusStepper } from "@/components/requests/Timeline";
 import { Badge, ButtonLink, Card, CardHeader, StatusChip, VerifiedBadge } from "@/components/ui";
 import { escalationFor } from "@/lib/status";
 import { escalationSettings, now } from "@/lib/clock";
 import { coverage } from "@/lib/coverage";
+import { flagReasonMeta } from "@/lib/flagReasons";
 import { ago, dateTime, duration, range } from "@/lib/format";
 import { recordTypeLabel } from "@/lib/recordTypes";
 import * as repo from "@/lib/repo";
@@ -23,7 +24,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   if (!r) notFound();
   const user = await currentUser();
   const patient = repo.patientById(r.patientId)!;
-  if (!repo.hasAccess(user.id, patient.id)) return <Locked patientLabel={patientName(patient)} team={repo.careTeam(patient.id)} />;
+  if (!repo.hasAccess(user.id, patient.id)) return <AccessGate patientId={patient.id} />;
 
   const t = now();
   const facility = repo.facilityById(r.facilityId)!;
@@ -133,7 +134,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
           <Flag className="mt-0.5 size-4 shrink-0 text-rose-600" />
           <div className="min-w-0 flex-1">
             <p className="font-medium text-rose-900">
-              Flagged {r.flagType === "incorrect" ? "incorrect" : "need more"} by {flaggedBy?.name} {r.flaggedAt && ago(r.flaggedAt, t)}
+              Flagged {flagReasonMeta(r.flagReason)?.label.toLowerCase() ?? (r.flagType === "incorrect" ? "incorrect" : "need more")} by {flaggedBy?.name} {r.flaggedAt && ago(r.flaggedAt, t)}
             </p>
             {r.flagNote && <p className="text-rose-800">&ldquo;{r.flagNote}&rdquo;</p>}
           </div>

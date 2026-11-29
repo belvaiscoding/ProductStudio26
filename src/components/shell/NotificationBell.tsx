@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { AlertTriangle, Bell, CheckCheck, Eye, FileCheck2, FilePlus2, Inbox, Share2, Timer } from "lucide-react";
+import { AlertTriangle, Bell, CheckCheck, Eye, FileCheck2, FilePlus2, Inbox, Share2, Timer, UserPlus, UserX } from "lucide-react";
 import { markNotificationsRead } from "@/app/actions";
 import { useDemoNow } from "@/components/clock";
 import { ago } from "@/lib/format";
@@ -19,6 +19,8 @@ const ICONS: Record<NotificationKind, { icon: typeof Bell; className: string }> 
   escalation: { icon: Timer, className: "bg-orange-100 text-orange-700" },
   followup: { icon: FilePlus2, className: "bg-sky-100 text-sky-700" },
   access_granted: { icon: Share2, className: "bg-brand-100 text-brand-700" },
+  access_request: { icon: UserPlus, className: "bg-sun-100 text-sun-500" },
+  access_denied: { icon: UserX, className: "bg-slate-100 text-slate-600" },
 };
 
 export function NotificationIcon({ kind }: { kind: NotificationKind }) {

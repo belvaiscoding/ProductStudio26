@@ -10,6 +10,9 @@ export type RequestStatus =
 
 export type FlagType = "incorrect" | "need_more";
 
+/** Why a nurse or doctor flagged a received set. `wrong_patient` quarantines the documents. */
+export type FlagReason = "wrong_patient" | "wrong_dates" | "missing_pages" | "unreadable" | "missing_items" | "other";
+
 export interface User {
   id: string;
   name: string;
@@ -82,6 +85,7 @@ export interface RecordRequest {
   token: string;
   parentId: string | null;
   flagType: FlagType | null;
+  flagReason: FlagReason | null;
   flagNote: string | null;
   flaggedById: string | null;
   flaggedAt: number | null;
@@ -152,6 +156,8 @@ export type EventType =
   | "flagged"
   | "followup_created"
   | "access_granted"
+  | "access_requested"
+  | "access_denied"
   | "escalated";
 
 export interface AuditEvent {
@@ -173,7 +179,9 @@ export type NotificationKind =
   | "send_failed"
   | "escalation"
   | "followup"
-  | "access_granted";
+  | "access_granted"
+  | "access_request"
+  | "access_denied";
 
 export interface AppNotification {
   id: string;
@@ -200,6 +208,21 @@ export interface MockEmail {
   ctaLabel: string | null;
   ctaHref: string | null;
   requestId: string | null;
+}
+
+export type AccessRequestStatus = "pending" | "approved" | "denied";
+
+/** A nurse, doctor or clerk asking to be added to a patient's care team. Anyone already on the team can decide. */
+export interface AccessRequest {
+  id: string;
+  patientId: string;
+  requesterId: string;
+  reason: string;
+  note: string | null;
+  status: AccessRequestStatus;
+  createdAt: number;
+  decidedById: string | null;
+  decidedAt: number | null;
 }
 
 export interface AccessGrant {

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
-import { Locked } from "@/components/Locked";
+import { AccessGate } from "@/components/AccessGate";
 import { ReviewForm } from "@/components/requests/ReviewForm";
 import { PageHeader } from "@/components/ui";
 import { now } from "@/lib/clock";
@@ -16,7 +16,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   if (!r) notFound();
   const user = await currentUser();
   const patient = repo.patientById(r.patientId)!;
-  if (!repo.hasAccess(user.id, patient.id)) return <Locked patientLabel={patientName(patient)} team={repo.careTeam(patient.id)} />;
+  if (!repo.hasAccess(user.id, patient.id)) return <AccessGate patientId={patient.id} />;
   if (r.status !== "records_sent") redirect(`/requests/${r.id}`);
 
   const facility = repo.facilityById(r.facilityId)!;

@@ -29,6 +29,24 @@ Use the **user menu** (top right) to switch between unit clerks, nurses and doct
 6. **Gap**: the patient page shows each requested item checked off, with the missing one in red.
 7. **Flag**: switch to *Dr. Priya Raman* → *Flag records* → follow-up request is created, pre-filled. Switch back to a clerk and *Send now*.
 8. **Share**: switch to *Dr. Owen Hart*, open Eleanor Whitfield: locked. Switch to anyone on her team → *Share with a teammate*.
+9. **Search**: *Patients* (or the search box in the top bar) → type `3/14/1959`, `whitfield`, or `204318`. Results update as you type. As Dr. Hart, Eleanor shows up under *Not on your care team* with only her name and birth date.
+10. **Request to join**: as Dr. Hart open Eleanor → pick *Consult* → *Request access*. Switch to *Dr. Priya Raman*: the dashboard shows *1 person wants to join a care team* → *Approve*. Hart is on the team and gets an alert.
+11. **Wrong records**: as Dr. Raman open Grace Liu → *Wrong or missing?* → *Wrong patient* → *Flag*. The pages are quarantined (hidden, can't be opened) and a pre-filled follow-up is ready for the clerk.
+
+## Finding patients and joining care teams
+
+- **Search** matches name, birth date (`1959-03-14`, `3/14/1959`, `03-14-1959`, `3/14/59`) and MRN, ignores accents and capitals, and every word you type must match. Patients you're on the team for come first with full details. Everyone else shows **name and birth date only**, enough to confirm it's the right person.
+- **Request to join** replaces the old dead end on a locked patient. The requester picks a reason (one tap), and the whole care team is notified. Anyone on the team can approve or deny from the patient page or their dashboard, and the attending gets a mock email (initials only). If a teammate shares access directly, the open request closes itself.
+- **Wrong or missing records** is reason-first. *Wrong patient*, *Wrong dates*, *Missing pages*, *Unreadable scan*, *Something we asked for is missing*, or *Something else*. The reason sets "incorrect" vs "need more" and pre-selects what to ask for again. **Wrong patient** quarantines the received pages: the patient page hides them and `/api/files/<id>` refuses them (the signed UMRF still opens). The corrected records arrive on the follow-up request.
+
+## Tests
+
+```bash
+npm test             # search, access requests, flag reasons, schema upgrade
+npm run typecheck
+```
+
+Tests run in `.test-run/` with their own database, so they never touch your demo data.
 
 ## Demo controls (bottom-right button)
 
@@ -48,6 +66,7 @@ Use the **user menu** (top right) to switch between unit clerks, nurses and doct
 | Concern | Mock today | Replace in |
 | --- | --- | --- |
 | Login / roles | Cookie + user switcher | `src/lib/session.ts` |
+| Who can approve care-team requests | Anyone already on the team | `decideAccess` in `src/lib/workflow.ts` |
 | Email | Rows in `emails` (mock inbox) | `src/lib/services/email.ts` |
 | Secure-link delivery | Fails only when armed | `src/lib/services/delivery.ts` |
 | Document parsing | Keyword/title heuristics on PDF text, filename fallback | `src/lib/classifier/` (implement `DocumentClassifier`) |
@@ -60,5 +79,7 @@ All state changes go through `src/lib/workflow.ts`, which writes the audit log, 
 
 - Added a **Filed** status after *Records sent*, for when labels have been confirmed and documents are on the patient page.
 - Follow-ups from a flag are created as **Ready to send** drafts so the unit clerk sends them with one tap.
-- Only nurses and doctors can flag records. Anyone on the care team can share access.
+- Only nurses and doctors can flag records. Anyone on the care team can share access, and anyone on it can approve a request to join.
+- Wrong-patient records are quarantined, not deleted, so the hospital can still audit what arrived. Only the signed UMRF stays openable.
+- Non-members see name and birth date in search, never MRN, room, diagnosis or request status.
 - Emails only include patient initials. Details are behind the secure link.

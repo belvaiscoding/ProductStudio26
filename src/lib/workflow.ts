@@ -1,4 +1,5 @@
-import { all, get, insert, transaction, update } from "./db";
+import { all, get, insert, run, transaction, update } from "./db";
+import { flagReasonMeta } from "./flagReasons";
 import { newId, newToken } from "./ids";
 import { escalationSettings, now } from "./clock";
 import { getClassifier, type ClassificationResult } from "./classifier";
@@ -11,7 +12,7 @@ import { sendEmail } from "./services/email";
 import { notifyUsers } from "./services/notify";
 import { guessMime, saveFile } from "./services/storage";
 import * as repo from "./repo";
-import type { DocumentSource, EventType, FlagType, Patient, RecordRequest, RequestItem, User } from "./types";
+import type { DocumentSource, EventType, FlagReason, FlagType, Patient, RecordRequest, RequestItem, User } from "./types";
 
 export const patientName = (p: Pick<Patient, "firstName" | "lastName">) => `${p.firstName} ${p.lastName}`;
 export const patientShort = (p: Pick<Patient, "firstName" | "lastName">) => `${p.firstName[0]}. ${p.lastName}`;
@@ -69,6 +70,15 @@ export function grantAccess(patientId: string, userId: string, by: User | null, 
   if (repo.hasAccess(userId, patientId)) return false;
   const at = opts.at ?? now();
   insert("accessGrants", { id: newId("ag"), patientId, userId, grantedById: by?.id ?? null, grantedAt: at, note: opts.note ?? null });
+  // Sharing directly also answers any open request from that person, so it doesn't linger for the rest of the team.
+  if (by) {
+    run("UPDATE accessRequests SET status = 'approved', decidedById = :by, decidedAt = :at WHERE patientId = :patientId AND requesterId = :userId AND status = 'pending'", {
+      by: by.id,
+      at,
+      patientId,
+      userId,
+    });
+  }
   if (by && !opts.silent) {
     const patient = repo.patientById(patientId)!;
     const user = repo.userById(userId)!;
@@ -90,6 +100,100 @@ export function grantAccess(patientId: string, userId: string, by: User | null, 
     });
   }
   return true;
+}
+
+export type AccessResult = { ok: true; id: string } | { ok: false; error: string };
+
+/**
+ * Someone who isn't on the care team asks to join it. The whole team is notified (anyone on it can approve),
+ * and the attending gets a mock email so it isn't missed on a busy shift.
+ */
+export function requestAccess(patientId: string, requester: User, input: { reason: string; note?: string | null }, opts: { at?: number } = {}): AccessResult {
+  const patient = repo.patientById(patientId);
+  if (!patient) return { ok: false, error: "Patient not found." };
+  if (repo.hasAccess(requester.id, patientId)) return { ok: false, error: "You're already on this care team." };
+  const reason = input.reason.trim();
+  if (!reason) return { ok: false, error: "Pick a reason so the team knows why." };
+
+  const open = repo.latestAccessRequest(requester.id, patientId);
+  if (open?.status === "pending") return { ok: true, id: open.id };
+
+  const at = opts.at ?? now();
+  const id = newId("ar");
+  const note = input.note?.trim() || null;
+  transaction(() => {
+    insert("accessRequests", { id, patientId, requesterId: requester.id, reason, note, status: "pending", createdAt: at });
+    logEvent({
+      type: "access_requested",
+      patientId,
+      actor: requester,
+      at,
+      message: `${requester.name} (${requester.title}) asked to join the care team`,
+      detail: note ? `${reason}. ${note}` : reason,
+    });
+    const team = repo.careTeam(patientId);
+    notifyUsers(
+      team.map((u) => u.id),
+      {
+        kind: "access_request",
+        title: `${requester.name} asked to join ${patientShort(patient)}'s care team`,
+        body: `${reason}${note ? `: ${note}` : ""}. Approve or deny from the patient page.`,
+        href: `/patients/${patientId}#care-team`,
+        patientId,
+        at,
+      },
+    );
+    const attending = team.find((u) => u.id === patient.attendingId) ?? team.find((u) => u.role === "doctor");
+    if (attending) {
+      sendEmail({
+        side: "hsp1",
+        toName: attending.name,
+        toEmail: attending.email,
+        subject: `Care team request: ${initials(patient)}`,
+        body: `${requester.name} (${requester.title}) asked to be added to the care team for patient ${initials(patient)}.\n\nReason: ${reason}${note ? `\nNote: ${note}` : ""}\n\nAnyone on the care team can approve or deny. Patient details stay inside Serona.`,
+        ctaLabel: "Review request",
+        ctaHref: `/patients/${patientId}#care-team`,
+        at,
+      });
+    }
+  });
+  return { ok: true, id };
+}
+
+/** A care-team member approves or denies a pending request. Approving adds the person to the team. */
+export function decideAccess(requestId: string, decision: "approve" | "deny", decider: User, opts: { at?: number } = {}): AccessResult {
+  const req = repo.accessRequestById(requestId);
+  if (!req) return { ok: false, error: "Request not found." };
+  if (!repo.hasAccess(decider.id, req.patientId)) return { ok: false, error: "Only someone on the care team can decide." };
+  if (req.status !== "pending") return { ok: true, id: req.id };
+  const requester = repo.userById(req.requesterId);
+  const patient = repo.patientById(req.patientId);
+  if (!requester || !patient) return { ok: false, error: "Request is out of date." };
+  const at = opts.at ?? now();
+
+  transaction(() => {
+    if (decision === "approve") {
+      grantAccess(req.patientId, requester.id, decider, { at, note: `Requested: ${req.reason}` });
+      return;
+    }
+    update("accessRequests", req.id, { status: "denied", decidedById: decider.id, decidedAt: at });
+    logEvent({
+      type: "access_denied",
+      patientId: patient.id,
+      actor: decider,
+      at,
+      message: `${decider.name} declined ${requester.name}'s request to join the care team`,
+    });
+    notifyUsers([requester.id], {
+      kind: "access_denied",
+      title: `Care team request declined: ${patientShort(patient)}`,
+      body: `${decider.name} declined your request. If this is a mistake, ask them directly or send a new request with more detail.`,
+      href: `/patients/${patient.id}`,
+      patientId: patient.id,
+      at,
+    });
+  });
+  return { ok: true, id: req.id };
 }
 
 function nextCode(): string {
@@ -515,6 +619,7 @@ export function fileRecords(requestId: string, decisions: LabelDecision[], actor
 
 export interface FlagInput {
   type: FlagType;
+  reason?: FlagReason | null;
   itemIds: string[];
   extraItems: { recordType: string; dateFrom: string; dateTo: string; note?: string | null }[];
   note: string;
@@ -532,7 +637,8 @@ export function flagRequest(requestId: string, input: FlagInput, actor: User, op
   if (followItems.length === 0) throw new Error("Choose at least one record to ask for again");
 
   return transaction(() => {
-    update("requests", requestId, { flagType: input.type, flagNote: input.note || null, flaggedById: actor.id, flaggedAt: at });
+    const reason = flagReasonMeta(input.reason);
+    update("requests", requestId, { flagType: input.type, flagReason: reason?.id ?? null, flagNote: input.note || null, flaggedById: actor.id, flaggedAt: at });
     const label = input.type === "incorrect" ? "incorrect records" : "more records needed";
     logEvent({
       type: "flagged",
@@ -540,7 +646,7 @@ export function flagRequest(requestId: string, input: FlagInput, actor: User, op
       patientId: patient.id,
       actor,
       at,
-      message: `${actor.name} flagged this set: ${label}`,
+      message: `${actor.name} flagged this set: ${reason ? reason.label.toLowerCase() : label}${reason?.quarantine ? ". These pages are hidden from the chart" : ""}`,
       detail: input.note || null,
     });
 

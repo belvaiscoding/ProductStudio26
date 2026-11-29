@@ -22,7 +22,7 @@ export function NavLinks() {
             key={href}
             href={href}
             className={clsx(
-              "inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors",
+              "inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-2.5 text-sm sm:px-3 font-medium transition-colors",
               active ? "bg-white/15 text-white" : "text-brand-100/80 hover:bg-white/10 hover:text-white",
             )}
           >

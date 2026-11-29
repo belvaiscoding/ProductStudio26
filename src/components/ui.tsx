@@ -21,9 +21,10 @@ export function CardHeader({ title, subtitle, action, className }: { title: Reac
   );
 }
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "warning";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "warning" | "accent";
 
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
+  accent: "bg-sun-400 text-brand-900 hover:bg-sun-500 shadow-sm disabled:bg-sun-400/50",
   primary: "bg-brand-600 text-white hover:bg-brand-700 shadow-sm disabled:bg-brand-600/50",
   secondary: "bg-white text-slate-800 border border-slate-300 hover:bg-slate-50 shadow-sm disabled:text-slate-400",
   ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:text-slate-300",
@@ -33,7 +34,7 @@ const BUTTON_STYLES: Record<ButtonVariant, string> = {
 
 export function buttonClass(variant: ButtonVariant = "primary", size: "sm" | "md" | "lg" = "md") {
   return clsx(
-    "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed whitespace-nowrap",
+    "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 whitespace-nowrap",
     size === "sm" && "h-8 px-3 text-sm",
     size === "md" && "h-10 px-4 text-sm",
     size === "lg" && "h-12 px-5 text-[15px]",

@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test": "rm -rf .test-run && mkdir -p .test-run && cd .test-run && tsx ../tests/workflow.test.ts",
     "reset": "node scripts/reset.mjs"
   },
   "dependencies": {
@@ -23,6 +24,7 @@
     "@types/react-dom": "^19.3.0",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
 }

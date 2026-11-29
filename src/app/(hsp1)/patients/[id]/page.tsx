@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import clsx from "clsx";
-import { AlertCircle, ArrowRight, CheckCircle2, ChevronLeft, CircleDashed, FileText, Plus, Sparkles } from "lucide-react";
-import { Locked } from "@/components/Locked";
+import { AlertCircle, ArrowRight, CheckCircle2, ChevronLeft, CircleDashed, FileText, Plus, ShieldAlert, Sparkles } from "lucide-react";
+import { AccessGate } from "@/components/AccessGate";
+import { AccessRequests, type PendingItem } from "@/components/patients/AccessRequests";
 import { FlagDialog } from "@/components/patients/FlagDialog";
 import { SharePanel } from "@/components/patients/SharePanel";
 import { ViewDoc } from "@/components/patients/ViewDoc";
@@ -10,6 +11,7 @@ import { AuditLog } from "@/components/requests/Timeline";
 import { Badge, ButtonLink, Card, CardHeader, StatusChip } from "@/components/ui";
 import { now } from "@/lib/clock";
 import { coverage } from "@/lib/coverage";
+import { flagReasonMeta, isQuarantined } from "@/lib/flagReasons";
 import { age, ago, isoDay, range } from "@/lib/format";
 import { recordTypeLabel } from "@/lib/recordTypes";
 import * as repo from "@/lib/repo";
@@ -25,9 +27,10 @@ export default async function PatientPage({ params, searchParams }: { params: Pr
   if (!patient) notFound();
   const user = await currentUser();
   const team = repo.careTeam(patient.id);
-  if (!repo.hasAccess(user.id, patient.id)) return <Locked patientLabel={patientName(patient)} team={team} />;
+  if (!repo.hasAccess(user.id, patient.id)) return <AccessGate patientId={patient.id} />;
 
   const t = now();
+
   const today = new Date(t).toISOString().slice(0, 10);
   const attending = repo.userById(patient.attendingId);
   const requests = repo.requestsForPatient(patient.id);
@@ -39,6 +42,10 @@ export default async function PatientPage({ params, searchParams }: { params: Pr
   );
   const teamIds = new Set(team.map((u) => u.id));
   const isClinician = user.role !== "uc";
+  const pendingAccess: PendingItem[] = repo.pendingAccessRequests(patient.id).flatMap((ar) => {
+    const who = usersById.get(ar.requesterId);
+    return who ? [{ id: ar.id, patientId: patient.id, name: who.name, initials: who.initials, role: who.role, title: who.title, reason: ar.reason, note: ar.note, when: ago(ar.createdAt, t) }] : [];
+  });
 
   return (
     <>
@@ -104,6 +111,30 @@ export default async function PatientPage({ params, searchParams }: { params: Pr
                     <span className="text-xs text-slate-500">{STATUS_META[r.status].hint}</span>
                     <ArrowRight className="size-4 text-slate-300" />
                   </Link>
+                </Card>
+              );
+            }
+
+            if (isQuarantined(r)) {
+              const followUp = followUps[0];
+              return (
+                <Card key={r.id} id={r.code} className="scroll-mt-20 overflow-hidden border-rose-200">
+                  <div className="flex items-start gap-3 bg-rose-50/60 px-5 py-4">
+                    <ShieldAlert className="mt-0.5 size-5 shrink-0 text-rose-600" aria-hidden />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-slate-900">
+                        {facility.name} <span className="ml-1 font-mono text-xs font-normal text-slate-400">{r.code}</span>
+                      </p>
+                      <p className="mt-0.5 text-sm text-rose-800">
+                        Quarantined: {usersById.get(r.flaggedById ?? "")?.name ?? "A clinician"} flagged these pages as another patient&apos;s. They&apos;re hidden from the chart and can&apos;t be opened.
+                      </p>
+                      {followUp ? (
+                        <Link href={`/requests/${followUp.id}`} className="mt-1.5 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
+                          Corrected records: {followUp.code} ({STATUS_META[followUp.status].label.toLowerCase()}) <ArrowRight className="size-3.5" />
+                        </Link>
+                      ) : null}
+                    </div>
+                  </div>
                 </Card>
               );
             }
@@ -176,7 +207,7 @@ export default async function PatientPage({ params, searchParams }: { params: Pr
                 </ul>
                 {(r.flagType || followUps.length > 0) && (
                   <div className="border-t border-rose-100 bg-rose-50/50 px-5 py-2.5 text-sm text-rose-800">
-                    Flagged {r.flagType === "incorrect" ? "incorrect" : "need more"} by {usersById.get(r.flaggedById ?? "")?.name}
+                    Flagged {flagReasonMeta(r.flagReason)?.label.toLowerCase() ?? (r.flagType === "incorrect" ? "incorrect" : "need more")} by {usersById.get(r.flaggedById ?? "")?.name}
                     {r.flagNote && <>: &ldquo;{r.flagNote}&rdquo;</>}
                     {followUps.map((f) => (
                       <Link key={f.id} href={`/requests/${f.id}`} className="ml-2 font-medium underline">
@@ -191,8 +222,16 @@ export default async function PatientPage({ params, searchParams }: { params: Pr
         </div>
 
         <div className="space-y-5">
-          <Card>
+          <Card id="care-team" className="scroll-mt-20 overflow-hidden">
             <CardHeader title="Care team" subtitle="Everyone here can see this page" />
+            {pendingAccess.length > 0 && (
+              <div className="border-b border-sun-300/50 bg-sun-100/60">
+                <p className="px-5 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                  {pendingAccess.length} waiting for a decision
+                </p>
+                <AccessRequests items={pendingAccess} />
+              </div>
+            )}
             <SharePanel patientId={patient.id} team={team} others={users.filter((u) => !teamIds.has(u.id))} grantedBy={grantedBy} />
           </Card>
           <Card>

@@ -13,8 +13,10 @@ import {
   createRequest,
   fileRecords,
   flagRequest,
+  decideAccess,
   grantAccess,
   markOpened,
+  requestAccess,
   resend,
   sendDraft,
   simulateFailure,
@@ -23,7 +25,7 @@ import {
   type IncomingFile,
   type LabelDecision,
 } from "@/lib/workflow";
-import type { DocumentSource, FlagType } from "@/lib/types";
+import type { DocumentSource, FlagReason, FlagType } from "@/lib/types";
 
 const refresh = () => revalidatePath("/", "layout");
 
@@ -102,7 +104,7 @@ export async function fileRecordsAction(requestId: string, decisions: LabelDecis
   redirect(`/patients/${request.patientId}?filed=${request.code}#${request.code}`);
 }
 
-export async function flagAction(requestId: string, input: { type: FlagType; itemIds: string[]; extraItems: FlagInput["extraItems"]; note: string }): Promise<ActionResult> {
+export async function flagAction(requestId: string, input: { type: FlagType; reason?: FlagReason; itemIds: string[]; extraItems: FlagInput["extraItems"]; note: string }): Promise<ActionResult> {
   const user = await currentUser();
   if (user.role === "uc") return { ok: false, error: "Only clinicians can flag records." };
   try {
@@ -119,6 +121,19 @@ export async function grantAccessAction(patientId: string, userId: string, note:
   if (!repo.hasAccess(user.id, patientId)) return;
   grantAccess(patientId, userId, user, { note: note.trim() || undefined });
   refresh();
+}
+
+/** Not on the care team yet: ask to join. The team is notified and anyone on it can approve. */
+export async function requestAccessAction(patientId: string, reason: string, note: string): Promise<ActionResult> {
+  const result = requestAccess(patientId, await currentUser(), { reason, note });
+  refresh();
+  return result.ok ? { ok: true, id: result.id } : result;
+}
+
+export async function decideAccessAction(requestId: string, decision: "approve" | "deny"): Promise<ActionResult> {
+  const result = decideAccess(requestId, decision, await currentUser());
+  refresh();
+  return result.ok ? { ok: true, id: result.id } : result;
 }
 
 export async function markNotificationsRead(ids?: string[]) {
