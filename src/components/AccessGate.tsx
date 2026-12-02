@@ -15,10 +15,8 @@ export async function AccessGate({ patientId }: { patientId: string }) {
   const t = now();
   const last = repo.latestAccessRequest(user.id, patientId);
   const state: GateState =
-    last?.status === "pending"
-      ? { kind: "pending", when: ago(last.createdAt, t) }
-      : last?.status === "denied"
-        ? { kind: "denied", by: repo.userById(last.decidedById ?? "")?.name ?? "A teammate", when: ago(last.decidedAt ?? last.createdAt, t) }
-        : { kind: "none" };
+    last?.status === "pending"? { kind: "pending", when: ago(last.createdAt, t) }
+      : last?.status === "denied"? { kind: "denied", by: repo.userById(last.decidedById ?? "")?.name ?? "A teammate", when: ago(last.decidedAt ?? last.createdAt, t) }
+        : { kind: "none"};
   return <Locked patientId={patientId} patientLabel={patientName(patient)} dobLabel={isoDay(patient.dob)} team={repo.careTeam(patientId)} state={state} />;
 }

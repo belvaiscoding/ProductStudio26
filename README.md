@@ -12,16 +12,26 @@ npm run dev          # http://localhost:3000
 Requires Node 22.5+ (uses the built-in `node:sqlite`). The database seeds itself on first load into `data/`.
 To start over: **Demo controls → Reset demo data**, or stop the server and run `npm run reset`.
 
+## How “login” works (demo)
+
+There is **no password** in this clickable demo. Hospital SSO would replace this later (`src/lib/session.ts`).
+
+1. Open **http://localhost:3000** — branded home screen.
+2. Under **Continue as…**, tap a role (start with **Dana Brooks**, unit clerk).
+3. You land on **`/requests`** (Mercy Ridge portal).
+4. Switch roles anytime from the **top-right avatar menu**. Use **Back to sign-in** to return home.
+5. Other-hospital (HSP2) staff never log in — they open a secure link from the mock inbox (`/r/<token>`).
+
 ## The two sides
 
-- **Mercy Ridge (HSP1)**: the requesting unit. Dashboard, new request, request timeline, review & file, patient pages, notifications, mock inbox.
+- **Mercy Ridge (HSP1)**: the requesting unit. Home → pick a role → requests dashboard, new request, timeline, review & file, patient pages, notifications, mock inbox.
 - **Other hospital (HSP2)**: no account. Opens a secure link (`/r/<token>`) from the mock email, sees what's requested and the signed UMRF, uploads records, marks them sent.
 
-Use the **user menu** (top right) to switch between unit clerks, nurses and doctors. Each sees their own notifications and only patients they're on the care team for.
+Nav: **Requests** · **Patients** · **Mock inbox**. Each role sees their own notifications and only patients they're on the care team for.
 
 ## A 3-minute demo script
 
-1. **Dashboard**: active requests sorted by how long they've waited. Raymond Osei is overdue (not opened), Lucía Fernández's send bounced.
+1. **Sign in**: on the home page, continue as *Dana Brooks*. Dashboard at `/requests` — active requests sorted by wait time. Raymond Osei is overdue (not opened), Lucía Fernández's send bounced.
 2. **Resend**: click *Resend* on Fernández. Open the request to pick a different verified contact instead.
 3. **New request**: *New request* → Marisol Vega → *Prior abdominal surgery* preset → St. Agnes → *Use sample form* (or *Take photo* on a phone) → Send.
 4. **Be HSP2**: on the request page click *Open HSP2's secure link*. The status flips to *Opened*. Pick *Scanned paper chart*, uncheck one item to create a gap, *Mark records sent*.
@@ -75,6 +85,15 @@ Tests run in `.test-run/` with their own database, so they never touch your demo
 
 All state changes go through `src/lib/workflow.ts`, which writes the audit log, notifications and emails.
 
+## Visual identity (Phase 0)
+
+Brand concept: **calm light over hard data**. The pitch-deck iridescent aurora is atmosphere only (header band, HSP2 secure-link hero, locked/empty/filed/404 moments, `/styleguide`). Clinical work sits on mist with sharp surface cards and frost-line hairlines.
+
+- **Fonts**: Fraunces (display + statement), Geist (UI), JetBrains Mono (codes, MRNs, times).
+- **Themes**: Day / Night shift via `data-theme` on `<html>`, cookie `serona_theme`, toggle in the user menu. Follows `prefers-color-scheme` until overridden.
+- **Signature UI**: `Aurora`, `FrostPanel`, `RouteLine`, `HeroStat`, `SheetStack`, `Field`, `TickNumber`, `Stamp` in `src/components/ui.tsx`.
+- **Dev**: open `/styleguide` (not in nav) for tokens, type, primitives and motion. Run `node scripts/contrast-check.mjs` for WCAG AA pairs.
+
 ## Decisions made along the way
 
 - Added a **Filed** status after *Records sent*, for when labels have been confirmed and documents are on the patient page.
@@ -83,3 +102,4 @@ All state changes go through `src/lib/workflow.ts`, which writes the audit log, 
 - Wrong-patient records are quarantined, not deleted, so the hospital can still audit what arrived. Only the signed UMRF stays openable.
 - Non-members see name and birth date in search, never MRN, room, diagnosis or request status.
 - Emails only include patient initials. Details are behind the secure link.
+- Visual system matches the pitch deck: violet leads, rose warns, aurora only where listed, no teal/orange or Inter.

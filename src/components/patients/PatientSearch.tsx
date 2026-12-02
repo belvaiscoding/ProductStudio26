@@ -25,36 +25,29 @@ export function PatientSearch({ initialQuery }: { initialQuery: string }) {
 
   return (
     <div className="relative">
-      <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-slate-400" aria-hidden />
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-ink-muted" aria-hidden />
       <input
-        type="search"
-        value={value}
+        type="search" value={value}
         autoFocus
-        autoComplete="off"
-        spellCheck={false}
+        autoComplete="off" spellCheck={false}
         onChange={(e) => {
           setValue(e.target.value);
           go(e.target.value);
         }}
-        placeholder="Name, birth date, or MRN"
-        aria-label="Search patients by name, birth date or MRN"
-        className={`${inputClass} h-12 pl-11 pr-11 text-base`}
+        placeholder="Name, birth date, or MRN" aria-label="Search patients by name, birth date or MRN" className={`${inputClass} h-12 pl-11 pr-11 text-base`}
       />
       {value && (
         <button
-          type="button"
-          aria-label="Clear search"
-          onClick={() => {
+          type="button" aria-label="Clear search" onClick={() => {
             setValue("");
             go("");
           }}
-          className="absolute right-3 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-        >
-          <X className="size-4" />
+          className="absolute right-3 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted hover:bg-muted-wash hover:text-ink">
+          <X className="size-4"/>
         </button>
       )}
-      <span aria-hidden className={`absolute inset-x-3 bottom-0 h-0.5 overflow-hidden rounded-full transition-opacity ${pending ? "opacity-100" : "opacity-0"}`}>
-        <span className="block h-full w-1/3 animate-sweep rounded-full bg-brand-500" />
+      <span aria-hidden className={`absolute inset-x-3 bottom-0 h-0.5 overflow-hidden rounded-full transition-opacity ${pending ? "opacity-100": "opacity-0" }`}>
+        <span className="block h-full w-1/3 animate-sweep rounded-full bg-violet-wash0"/>
       </span>
     </div>
   );

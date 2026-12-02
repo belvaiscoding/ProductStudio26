@@ -17,10 +17,10 @@ export default async function NewRequestPage({ searchParams }: { searchParams: P
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link href="/" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
-        <ChevronLeft className="size-4" /> Requests
+      <Link href="/requests" className="mb-3 inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink">
+        <ChevronLeft className="size-4"/> Requests
       </Link>
-      <PageHeader title="New records request" subtitle="Copy the doctor's order, pick a verified hospital, attach the signed form. Serona handles the rest." />
+      <PageHeader title="New records request" subtitle="Copy the doctor's order, pick a verified hospital, attach the signed form. Serona handles the rest."/>
       <NewRequestForm
         patients={patients}
         doctors={users.filter((u) => u.role === "doctor")}

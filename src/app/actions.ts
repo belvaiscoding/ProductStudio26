@@ -7,6 +7,7 @@ import { resetDatabase, run, setSetting } from "@/lib/db";
 import { advanceClock, now, resetClock } from "@/lib/clock";
 import * as repo from "@/lib/repo";
 import { currentUser, USER_COOKIE } from "@/lib/session";
+import { THEME_COOKIE, type Theme } from "@/lib/theme";
 import { sampleRecordFiles, sampleUmrf } from "@/lib/samples";
 import { guessMime } from "@/lib/services/storage";
 import {
@@ -32,6 +33,20 @@ const refresh = () => revalidatePath("/", "layout");
 export async function switchUser(userId: string) {
   if (!repo.userById(userId)) return;
   (await cookies()).set(USER_COOKIE, userId, { path: "/", sameSite: "lax" });
+  refresh();
+}
+
+/** Landing-page “sign in”: pick a demo role and land on the requests dashboard. */
+export async function enterAsUser(userId: string) {
+  if (!repo.userById(userId)) return;
+  (await cookies()).set(USER_COOKIE, userId, { path: "/", sameSite: "lax" });
+  redirect("/requests");
+}
+
+/** Day / Night shift. Stored in a cookie so the server can paint the right theme without a flash. */
+export async function setTheme(theme: Theme) {
+  if (theme !== "day" && theme !== "night") return;
+  (await cookies()).set(THEME_COOKIE, theme, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
   refresh();
 }
 
@@ -228,5 +243,5 @@ export async function demoSimulateRecords(requestId: string, layout: "compiled" 
 export async function demoReset() {
   resetDatabase();
   refresh();
-  redirect("/");
+  redirect("/requests");
 }

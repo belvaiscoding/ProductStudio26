@@ -18,34 +18,33 @@ export function NotificationList({ items, serverNow }: { items: AppNotification[
 
   return (
     <>
-      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-        <p className="text-sm text-slate-500">{unread ? `${unread} unread` : "All caught up"}</p>
+      <div className="flex items-center justify-between border-b border-frost-line px-5 py-3">
+        <p className="text-sm text-ink-muted">{unread ? `${unread} unread` : "All caught up"}</p>
         {unread > 0 && (
-          <button type="button" onClick={() => start(() => markNotificationsRead())} className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800">
-            <CheckCheck className="size-4" /> Mark all read
+          <button type="button" onClick={() => start(() => markNotificationsRead())} className="inline-flex items-center gap-1 text-sm font-medium text-violet hover:text-violet">
+            <CheckCheck className="size-4"/> Mark all read
           </button>
         )}
       </div>
-      <ul className="divide-y divide-slate-100">
-        {items.length === 0 && <li className="px-5 py-12 text-center text-sm text-slate-500">No notifications yet.</li>}
+      <ul className="divide-y divide-frost-line">
+        {items.length === 0 && <li className="px-5 py-12 text-center text-sm text-ink-muted">No notifications yet.</li>}
         {items.map((n) => (
           <li key={n.id}>
             <button
-              type="button"
-              onClick={() =>
+              type="button" onClick={() =>
                 start(async () => {
                   if (!n.readAt) await markNotificationsRead([n.id]);
                   router.push(n.href);
                 })
               }
-              className={clsx("flex w-full gap-3 px-5 py-4 text-left hover:bg-slate-50", !n.readAt && "bg-brand-50/50")}
+              className={clsx("flex w-full gap-3 px-5 py-4 text-left hover:bg-muted-wash", !n.readAt && "bg-violet-wash/60")}
             >
               <NotificationIcon kind={n.kind} />
               <span className="min-w-0 flex-1">
-                <span className={clsx("block text-sm", n.readAt ? "text-slate-700" : "font-semibold text-slate-900")}>{n.title}</span>
-                <span className="mt-0.5 block text-sm text-slate-500">{n.body}</span>
+                <span className={clsx("block text-sm", n.readAt ? "text-ink": "font-semibold text-ink")}>{n.title}</span>
+                <span className="mt-0.5 block text-sm text-ink-muted">{n.body}</span>
               </span>
-              <span className="shrink-0 text-xs text-slate-400" suppressHydrationWarning>
+              <span className="shrink-0 text-xs text-ink-muted" suppressHydrationWarning>
                 {ago(n.at, t)}
               </span>
             </button>

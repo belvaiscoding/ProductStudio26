@@ -28,7 +28,7 @@ export function coverage(items: RequestItem[], segments: Segment[]) {
     return {
       item,
       matches,
-      status: fits.length > 0 ? "received" : matches.length > 0 ? "out_of_range" : "missing",
+      status: fits.length > 0 ? "received": matches.length > 0 ? "out_of_range": "missing",
     };
   });
   const extras = filed.filter((s) => !s.requestItemId || !items.some((i) => i.id === s.requestItemId));

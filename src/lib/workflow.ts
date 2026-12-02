@@ -62,7 +62,7 @@ function clerksFor(request: RecordRequest): string[] {
 
 function requesterEmail(request: RecordRequest) {
   const creator = repo.userById(request.createdById);
-  const uc = creator?.role === "uc" ? creator : repo.userById(clerksFor(request)[0] ?? "") ?? creator;
+  const uc = creator?.role === "uc"? creator : repo.userById(clerksFor(request)[0] ?? "") ?? creator;
   return uc!;
 }
 
@@ -213,7 +213,7 @@ function storeDocument(
   meta: { requestId: string; patientId: string; kind: "umrf" | "received"; source: DocumentSource; uploadedBy: string; at: number },
 ) {
   const mimeType = file.mimeType || guessMime(file.filename);
-  const pageCount = mimeType === "application/pdf" ? extractPdfPages(file.bytes).pageCount : 1;
+  const pageCount = mimeType === "application/pdf"? extractPdfPages(file.bytes).pageCount : 1;
   const id = newId("doc");
   insert("documents", {
     id,
@@ -269,7 +269,7 @@ export function createRequest(input: NewRequestInput, actor: User, opts: { at?: 
       insert("requestItems", { id: newId("it"), requestId: id, recordType: item.recordType, dateFrom: item.dateFrom, dateTo: item.dateTo, note: item.note || null, position }),
     );
     const umrfId =
-      "reuseDocumentId" in input.umrf
+ "reuseDocumentId"in input.umrf
         ? input.umrf.reuseDocumentId
         : storeDocument(input.umrf, { requestId: id, patientId: input.patientId, kind: "umrf", source: input.umrf.source, uploadedBy: actor.name, at }).id;
     update("requests", id, { umrfDocumentId: umrfId });
@@ -314,7 +314,7 @@ export function dispatch(requestId: string, actor: Actor, kind: DispatchKind, op
 
   if (!result.ok) {
     update("requests", requestId, { status: "send_failed", failureReason: result.reason, attempts: attempt, lastSentAt: at });
-    logEvent({ type: "send_failed", requestId, patientId: patient.id, actor: { name: "Serona delivery" }, at, message: `Attempt ${attempt} to ${to} failed`, detail: result.reason });
+    logEvent({ type: "send_failed", requestId, patientId: patient.id, actor: { name: "Serona delivery"}, at, message: `Attempt ${attempt} to ${to} failed`, detail: result.reason });
     notifyUsers(clerksFor(request), {
       kind: "send_failed",
       title: `Send failed: ${request.code}`,
@@ -339,7 +339,7 @@ export function dispatch(requestId: string, actor: Actor, kind: DispatchKind, op
     return result;
   }
 
-  const status = request.status === "opened" ? "opened" : "sent";
+  const status = request.status === "opened"? "opened": "sent";
   update("requests", requestId, {
     status,
     attempts: attempt,
@@ -350,8 +350,8 @@ export function dispatch(requestId: string, actor: Actor, kind: DispatchKind, op
     sentAt: request.sentAt ?? at,
   });
 
-  const type: EventType = kind === "initial" ? "sent" : kind === "reminder" ? "reminder" : "resent";
-  const verb = kind === "initial" ? "Sent" : kind === "reminder" ? "Reminder sent" : "Resent";
+  const type: EventType = kind === "initial"? "sent": kind === "reminder"? "reminder": "resent";
+  const verb = kind === "initial"? "Sent": kind === "reminder"? "Reminder sent": "Resent";
   logEvent({
     type,
     requestId,
@@ -364,14 +364,11 @@ export function dispatch(requestId: string, actor: Actor, kind: DispatchKind, op
 
   const home = repo.homeFacility();
   const subject =
-    kind === "reminder"
-      ? `Reminder: records request ${request.code} is still waiting`
-      : kind === "resend"
-        ? `Records request ${request.code} from ${home.shortName} (resent)`
+    kind === "reminder"? `Reminder: records request ${request.code} is still waiting`
+      : kind === "resend"? `Records request ${request.code} from ${home.shortName} (resent)`
         : `New records request ${request.code} from ${home.shortName}`;
   const lead =
-    kind === "reminder"
-      ? `${home.name} is still waiting on records for patient ${initials(patient)} (request ${request.code}). The patient is currently admitted and care is waiting on these records.`
+    kind === "reminder"? `${home.name} is still waiting on records for patient ${initials(patient)} (request ${request.code}). The patient is currently admitted and care is waiting on these records.`
       : `${home.name} (5 West) is requesting medical records for patient ${initials(patient)}, who is currently admitted. A signed Universal Medical Request Form is attached.`;
   sendEmail({
     side: "hsp2",
@@ -395,7 +392,7 @@ export function sendDraft(requestId: string, actor: User) {
 
 export function resend(requestId: string, actor: User, opts: { contactId?: string; reminder?: boolean } = {}) {
   const { request } = load(requestId);
-  const kind: DispatchKind = opts.reminder && (request.status === "sent" || request.status === "opened") ? "reminder" : "resend";
+  const kind: DispatchKind = opts.reminder && (request.status === "sent"|| request.status === "opened") ? "reminder": "resend";
   return dispatch(requestId, actor, kind, { contactId: opts.contactId });
 }
 
@@ -437,7 +434,7 @@ export function simulateFailure(requestId: string) {
   const at = now();
   const reason = `Delivery to ${contact.email} bounced: the recipient mail server did not respond after 3 attempts.`;
   update("requests", requestId, { status: "send_failed", failureReason: reason, lastSentAt: at, attempts: Math.max(1, request.attempts) });
-  logEvent({ type: "send_failed", requestId, patientId: patient.id, actor: { name: "Serona delivery" }, at, message: `Delivery to ${contact.name} (${contact.department}) failed`, detail: reason });
+  logEvent({ type: "send_failed", requestId, patientId: patient.id, actor: { name: "Serona delivery"}, at, message: `Delivery to ${contact.name} (${contact.department}) failed`, detail: reason });
   notifyUsers(clerksFor(request), {
     kind: "send_failed",
     title: `Send failed: ${request.code}`,
@@ -517,7 +514,7 @@ export function recordSubmission(token: string, classified: ClassifiedFile[], se
       patientId: patient.id,
       actor: { name: sender.name },
       at,
-      message: `${facility.shortName} sent ${files.length} file${files.length === 1 ? "" : "s"} (${pages} page${pages === 1 ? "" : "s"})`,
+      message: `${facility.shortName} sent ${files.length} file${files.length === 1 ? "": "s"} (${pages} page${pages === 1 ? "": "s"})`,
       detail: sender.note || null,
     });
 
@@ -526,7 +523,7 @@ export function recordSubmission(token: string, classified: ClassifiedFile[], se
       {
         kind: "records_arrived",
         title: `Records arrived: ${patientShort(patient)}`,
-        body: `${facility.shortName} sent ${pages} page${pages === 1 ? "" : "s"} for ${request.code}. Confirm the labels to file them on the patient page.`,
+        body: `${facility.shortName} sent ${pages} page${pages === 1 ? "": "s"} for ${request.code}. Confirm the labels to file them on the patient page.`,
         href: `/requests/${request.id}/review`,
         requestId: request.id,
         patientId: patient.id,
@@ -539,7 +536,7 @@ export function recordSubmission(token: string, classified: ClassifiedFile[], se
       toName: uc.name,
       toEmail: uc.email,
       subject: `Records received for ${request.code}`,
-      body: `${sender.name} at ${facility.name} sent ${files.length} file${files.length === 1 ? "" : "s"} (${pages} pages) for ${patientShort(patient)}.${sender.note ? `\n\nTheir note: "${sender.note}"` : ""}\n\nReview the suggested labels to file them on the patient page.`,
+      body: `${sender.name} at ${facility.name} sent ${files.length} file${files.length === 1 ? "": "s"} (${pages} pages) for ${patientShort(patient)}.${sender.note ? `\n\nTheir note: "${sender.note}"` : ""}\n\nReview the suggested labels to file them on the patient page.`,
       ctaLabel: "Review records",
       ctaHref: `/requests/${request.id}/review`,
       requestId: request.id,
@@ -551,7 +548,7 @@ export function recordSubmission(token: string, classified: ClassifiedFile[], se
       toName: contact.name,
       toEmail: contact.email,
       subject: `Delivered: records for request ${request.code}`,
-      body: `Thanks, ${sender.name.split(" ")[0]}. ${repo.homeFacility().name} has received ${files.length} file${files.length === 1 ? "" : "s"} for request ${request.code}. No need to call to confirm; they've been notified.`,
+      body: `Thanks, ${sender.name.split(" ")[0]}. ${repo.homeFacility().name} has received ${files.length} file${files.length === 1 ? "": "s"} for request ${request.code}. No need to call to confirm; they've been notified.`,
       requestId: request.id,
       at,
     });
@@ -599,8 +596,8 @@ export function fileRecords(requestId: string, decisions: LabelDecision[], actor
       patientId: patient.id,
       actor,
       at,
-      message: `Filed ${decisions.length} document${decisions.length === 1 ? "" : "s"} to the patient page (${cov.received} of ${cov.total} requested items)`,
-      detail: `${corrected ? `${corrected} label${corrected === 1 ? "" : "s"} corrected during review. ` : ""}${gapText}`,
+      message: `Filed ${decisions.length} document${decisions.length === 1 ? "": "s"} to the patient page (${cov.received} of ${cov.total} requested items)`,
+      detail: `${corrected ? `${corrected} label${corrected === 1 ? "": "s"} corrected during review. ` : ""}${gapText}`,
     });
     notifyUsers(
       repo.careTeam(patient.id).filter((u) => u.id !== actor.id).map((u) => u.id),
@@ -639,14 +636,14 @@ export function flagRequest(requestId: string, input: FlagInput, actor: User, op
   return transaction(() => {
     const reason = flagReasonMeta(input.reason);
     update("requests", requestId, { flagType: input.type, flagReason: reason?.id ?? null, flagNote: input.note || null, flaggedById: actor.id, flaggedAt: at });
-    const label = input.type === "incorrect" ? "incorrect records" : "more records needed";
+    const label = input.type === "incorrect"? "incorrect records": "more records needed";
     logEvent({
       type: "flagged",
       requestId,
       patientId: patient.id,
       actor,
       at,
-      message: `${actor.name} flagged this set: ${reason ? reason.label.toLowerCase() : label}${reason?.quarantine ? ". These pages are hidden from the chart" : ""}`,
+      message: `${actor.name} flagged this set: ${reason ? reason.label.toLowerCase() : label}${reason?.quarantine ? ". These pages are hidden from the chart": "" }`,
       detail: input.note || null,
     });
 
@@ -672,7 +669,7 @@ export function flagRequest(requestId: string, input: FlagInput, actor: User, op
       patientId: patient.id,
       actor,
       at,
-      message: `Follow-up ${child.code} prepared with ${followItems.length} item${followItems.length === 1 ? "" : "s"}`,
+      message: `Follow-up ${child.code} prepared with ${followItems.length} item${followItems.length === 1 ? "": "s"}`,
     });
     notifyUsers(clerksFor(request), {
       kind: "followup",
@@ -698,14 +695,13 @@ export function syncEscalations() {
     const { patient, facility, contact } = load(r.id);
     update("requests", r.id, { escalatedAt: t });
     const msg =
-      esc.kind === "not_opened"
-        ? `Not opened within ${esc.windowHours}h. Reminder suggested.`
+      esc.kind === "not_opened"? `Not opened within ${esc.windowHours}h. Reminder suggested.`
         : `No records within ${esc.windowHours}h of being opened. Follow-up suggested.`;
-    logEvent({ type: "escalated", requestId: r.id, patientId: patient.id, actor: { name: "Serona" }, at: t, message: msg });
+    logEvent({ type: "escalated", requestId: r.id, patientId: patient.id, actor: { name: "Serona"}, at: t, message: msg });
     notifyUsers(clerksFor(r), {
       kind: "escalation",
-      title: esc.kind === "not_opened" ? `${facility.shortName} hasn't opened ${r.code}` : `Still waiting on ${facility.shortName}: ${r.code}`,
-      body: `${patientShort(patient)}: ${esc.kind === "not_opened" ? `no one has opened the request in ${esc.windowHours}h.` : `opened but nothing sent in ${esc.windowHours}h.`} Send a reminder to ${contact.name} or try another contact.`,
+      title: esc.kind === "not_opened"? `${facility.shortName} hasn't opened ${r.code}` : `Still waiting on ${facility.shortName}: ${r.code}`,
+      body: `${patientShort(patient)}: ${esc.kind === "not_opened"? `no one has opened the request in ${esc.windowHours}h.` : `opened but nothing sent in ${esc.windowHours}h.`} Send a reminder to ${contact.name} or try another contact.`,
       href: `/requests/${r.id}`,
       requestId: r.id,
       patientId: patient.id,

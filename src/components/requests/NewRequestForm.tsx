@@ -71,11 +71,11 @@ export function NewRequestForm({
   }, [facilities, query]);
 
   const addRow = (r: Partial<Row> = {}) =>
-    setRows((rs) => [...rs, { key: keyRef.current++, recordType: r.recordType ?? "", dateFrom: r.dateFrom ?? yearsBefore(today, 1), dateTo: r.dateTo ?? today, note: r.note ?? "" }]);
+    setRows((rs) => [...rs, { key: keyRef.current++, recordType: r.recordType ?? "", dateFrom: r.dateFrom ?? yearsBefore(today, 1), dateTo: r.dateTo ?? today, note: r.note ?? ""}]);
   const updateRow = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const applyPreset = (id: string) => {
     const preset = ORDER_PRESETS.find((p) => p.id === id)!;
-    setRows(preset.items.map((i) => ({ key: keyRef.current++, recordType: i.recordType, dateFrom: yearsBefore(today, i.yearsBack), dateTo: today, note: i.note ?? "" })));
+    setRows(preset.items.map((i) => ({ key: keyRef.current++, recordType: i.recordType, dateFrom: yearsBefore(today, i.yearsBack), dateTo: today, note: i.note ?? ""})));
   };
 
   const pickFacility = (f: Facility & { contacts: Contact[] }) => {
@@ -120,8 +120,7 @@ export function NewRequestForm({
           <div className="sm:col-span-2">
             <Label htmlFor="patient">Patient</Label>
             <select
-              id="patient"
-              className={inputClass}
+              id="patient" className={inputClass}
               value={patientId}
               onChange={(e) => {
                 setPatientId(e.target.value);
@@ -137,7 +136,7 @@ export function NewRequestForm({
               ))}
             </select>
             {patient && (
-              <p className="mt-1.5 text-xs text-slate-500">
+              <p className="mt-1.5 text-xs text-ink-muted">
                 {patient.reason}
                 {patient.historyNote && <> · {patient.historyNote}</>}
               </p>
@@ -167,30 +166,30 @@ export function NewRequestForm({
             <Label htmlFor="order" hint="(optional, as written)">
               Doctor&apos;s order
             </Label>
-            <textarea id="order" rows={2} className={inputClass} value={orderNote} onChange={(e) => setOrderNote(e.target.value)} placeholder="e.g. Obtain op notes and path from 2023 cholecystectomy at St. Agnes" />
+            <textarea id="order" rows={2} className={inputClass} value={orderNote} onChange={(e) => setOrderNote(e.target.value)} placeholder="e.g. Obtain op notes and path from 2023 cholecystectomy at St. Agnes"/>
           </div>
         </div>
       </Section>
 
       <Section n={2} title="Records requested" subtitle="Exactly what the doctor asked for. Received documents are checked against this list.">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-slate-500">Quick start:</span>
+          <span className="text-xs text-ink-muted">Quick start:</span>
           {ORDER_PRESETS.map((p) => (
-            <button key={p.id} type="button" onClick={() => applyPreset(p.id)} className="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-700 hover:border-brand-300 hover:bg-brand-50">
+            <button key={p.id} type="button" onClick={() => applyPreset(p.id)} className="rounded-full border border-frost-line px-3 py-1 text-xs font-medium text-ink hover:border-violet/40 hover:bg-violet-wash">
               {p.label}
             </button>
           ))}
         </div>
         {rows.length === 0 ? (
-          <button type="button" onClick={() => addRow()} className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 py-6 text-sm text-slate-500 hover:border-brand-400 hover:text-brand-700">
-            <Plus className="size-4" /> Add a record type
+          <button type="button" onClick={() => addRow()} className="flex w-full items-center justify-center gap-2 rounded-control border border-dashed border-frost-line py-6 text-sm text-ink-muted hover:border-violet hover:text-violet">
+            <Plus className="size-4"/> Add a record type
           </button>
         ) : (
           <div className="space-y-2">
             {rows.map((r) => (
-              <div key={r.key} className="grid gap-2 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-end">
+              <div key={r.key} className="grid gap-2 rounded-control border border-frost-line p-3 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-end">
                 <div>
-                  <span className="mb-1 block text-xs text-slate-500">Record</span>
+                  <span className="mb-1 block text-xs text-ink-muted">Record</span>
                   <select className={inputClass} value={r.recordType} onChange={(e) => updateRow(r.key, { recordType: e.target.value })}>
                     <option value="">Choose…</option>
                     {REQUESTABLE_TYPES.map((t) => (
@@ -201,21 +200,21 @@ export function NewRequestForm({
                   </select>
                 </div>
                 <div>
-                  <span className="mb-1 block text-xs text-slate-500">From</span>
+                  <span className="mb-1 block text-xs text-ink-muted">From</span>
                   <input type="date" className={inputClass} value={r.dateFrom} max={r.dateTo} onChange={(e) => updateRow(r.key, { dateFrom: e.target.value })} />
                 </div>
                 <div>
-                  <span className="mb-1 block text-xs text-slate-500">To</span>
+                  <span className="mb-1 block text-xs text-ink-muted">To</span>
                   <input type="date" className={inputClass} value={r.dateTo} min={r.dateFrom} onChange={(e) => updateRow(r.key, { dateTo: e.target.value })} />
                 </div>
-                <button type="button" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} className="flex size-9 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Remove">
-                  <Trash2 className="size-4" />
+                <button type="button" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} className="flex size-9 items-center justify-center rounded-control text-ink-muted hover:bg-rose-wash hover:text-rose" aria-label="Remove">
+                  <Trash2 className="size-4"/>
                 </button>
-                <input className={clsx(inputClass, "sm:col-span-3")} value={r.note} onChange={(e) => updateRow(r.key, { note: e.target.value })} placeholder="Detail (optional), e.g. CT abdomen/pelvis" />
+                <input className={clsx(inputClass, "sm:col-span-3")} value={r.note} onChange={(e) => updateRow(r.key, { note: e.target.value })} placeholder="Detail (optional), e.g. CT abdomen/pelvis"/>
               </div>
             ))}
-            <button type="button" onClick={() => addRow()} className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800">
-              <Plus className="size-4" /> Add another
+            <button type="button" onClick={() => addRow()} className="inline-flex items-center gap-1 text-sm font-medium text-violet hover:text-violet">
+              <Plus className="size-4"/> Add another
             </button>
           </div>
         )}
@@ -223,33 +222,33 @@ export function NewRequestForm({
 
       <Section n={3} title="Send to" subtitle="Only verified hospitals and contacts. No fax numbers to type.">
         {facility ? (
-          <div className="rounded-lg border border-brand-200 bg-brand-50/40 p-3">
+          <div className="rounded-control border border-violet/30 bg-violet-wash/40 p-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="flex items-center gap-2 font-medium text-slate-900">
+                <p className="flex items-center gap-2 font-medium text-ink">
                   {facility.name} <VerifiedBadge />
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   {facility.kind} · {facility.address}
                 </p>
               </div>
-              <button type="button" onClick={() => setFacilityId("")} className="text-xs font-medium text-brand-700 hover:underline">
+              <button type="button" onClick={() => setFacilityId("")} className="text-xs font-medium text-violet hover:underline">
                 Change
               </button>
             </div>
             <div className="mt-3 space-y-1.5">
               {facility.contacts.map((c) => (
-                <label key={c.id} className={clsx("flex cursor-pointer items-center gap-3 rounded-lg border bg-white px-3 py-2", contactId === c.id ? "border-brand-500 ring-2 ring-brand-500/20" : "border-slate-200")}>
-                  <input type="radio" name="contact" className="accent-brand-600" checked={contactId === c.id} onChange={() => setContactId(c.id)} />
+                <label key={c.id} className={clsx("flex cursor-pointer items-center gap-3 rounded-control border bg-surface px-3 py-2", contactId === c.id ? "border-violet ring-2 ring-violet/20": "border-frost-line")}>
+                  <input type="radio" name="contact" className="accent-violet" checked={contactId === c.id} onChange={() => setContactId(c.id)} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-slate-800">
-                      {c.name} {c.isPrimary ? <span className="ml-1 text-xs font-normal text-slate-400">primary</span> : null}
+                    <span className="block text-sm font-medium text-ink">
+                      {c.name} {c.isPrimary ? <span className="ml-1 text-xs font-normal text-ink-muted">primary</span> : null}
                     </span>
-                    <span className="block truncate text-xs text-slate-500">
+                    <span className="block truncate text-xs text-ink-muted">
                       {c.title} · {c.email}
                     </span>
                   </span>
-                  <BadgeCheck className="size-4 text-brand-600" aria-label="Verified contact" />
+                  <BadgeCheck className="size-4 text-violet" aria-label="Verified contact"/>
                 </label>
               ))}
             </div>
@@ -257,24 +256,24 @@ export function NewRequestForm({
         ) : (
           <>
             <div className="relative mb-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-              <input className={clsx(inputClass, "pl-9")} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search hospitals, clinics, cities…" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted"/>
+              <input className={clsx(inputClass, "pl-9")} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search hospitals, clinics, cities…"/>
             </div>
-            <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200">
+            <ul className="max-h-72 divide-y divide-frost-line overflow-y-auto rounded-control border border-frost-line">
               {matches.map((f) => (
                 <li key={f.id}>
-                  <button type="button" onClick={() => pickFacility(f)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-slate-50">
+                  <button type="button" onClick={() => pickFacility(f)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-muted-wash">
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-slate-800">{f.name}</span>
-                      <span className="block text-xs text-slate-500">
-                        {f.kind} · {f.city}, {f.state} · {f.contacts.length} contact{f.contacts.length === 1 ? "" : "s"}
+                      <span className="block text-sm font-medium text-ink">{f.name}</span>
+                      <span className="block text-xs text-ink-muted">
+                        {f.kind} · {f.city}, {f.state} · {f.contacts.length} contact{f.contacts.length === 1 ? "": "s"}
                       </span>
                     </span>
                     <VerifiedBadge />
                   </button>
                 </li>
               ))}
-              {matches.length === 0 && <li className="px-3 py-6 text-center text-sm text-slate-500">No verified facility matches. Ask Serona support to verify a new one.</li>}
+              {matches.length === 0 && <li className="px-3 py-6 text-center text-sm text-ink-muted">No verified facility matches. Ask Serona support to verify a new one.</li>}
             </ul>
           </>
         )}
@@ -282,56 +281,55 @@ export function NewRequestForm({
 
       <Section n={4} title="Signed release form (UMRF)" subtitle="Snap a photo of the signed paper form, or upload the PDF.">
         {umrf || useSample ? (
-          <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3">
+          <div className="flex items-center gap-3 rounded-control border border-filed/30 bg-filed-wash/50 p-3">
             {umrf?.preview ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={umrf.preview} alt="" className="size-14 rounded object-cover ring-1 ring-slate-200" />
+              <img src={umrf.preview} alt="" className="size-14 rounded object-cover ring-1 ring-frost-line"/>
             ) : (
-              <span className="flex size-14 items-center justify-center rounded bg-white ring-1 ring-slate-200">
-                <FileSignature className="size-6 text-emerald-600" />
+              <span className="flex size-14 items-center justify-center rounded bg-surface ring-1 ring-frost-line">
+                <FileSignature className="size-6 text-filed"/>
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 truncate text-sm font-medium text-slate-800">
-                <Check className="size-4 text-emerald-600" /> {useSample ? "Sample signed UMRF (generated)" : umrf!.file.name}
+              <p className="flex items-center gap-1.5 truncate text-sm font-medium text-ink">
+                <Check className="size-4 text-filed"/> {useSample ? "Sample signed UMRF (generated)": umrf!.file.name}
               </p>
-              <p className="text-xs text-slate-500">{useSample ? "Filled in from this request, signed by the patient" : umrf!.source === "camera" ? "Photo from camera" : "Uploaded file"}</p>
+              <p className="text-xs text-ink-muted">{useSample ? "Filled in from this request, signed by the patient": umrf!.source === "camera"? "Photo from camera": "Uploaded file" }</p>
             </div>
-            <button type="button" onClick={() => (setUmrf(null), setUseSample(false))} className="rounded p-1 text-slate-400 hover:bg-white hover:text-slate-700" aria-label="Remove">
-              <X className="size-4" />
+            <button type="button" onClick={() => (setUmrf(null), setUseSample(false))} className="rounded p-1 text-ink-muted hover:bg-surface hover:text-ink" aria-label="Remove">
+              <X className="size-4"/>
             </button>
           </div>
         ) : (
           <div className="grid gap-2 sm:grid-cols-3">
             <label className={clsx(buttonClass("secondary", "lg"), "cursor-pointer")}>
-              <Camera className="size-5" /> Take photo
+              <Camera className="size-5"/> Take photo
               <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => onFile(e.target.files?.[0], "camera")} />
             </label>
             <label className={clsx(buttonClass("secondary", "lg"), "cursor-pointer")}>
-              <Upload className="size-5" /> Choose file
+              <Upload className="size-5"/> Choose file
               <input type="file" accept="application/pdf,image/*" className="sr-only" onChange={(e) => onFile(e.target.files?.[0], "upload")} />
             </label>
             <button type="button" onClick={() => setUseSample(true)} className={buttonClass("ghost", "lg")}>
-              <FileSignature className="size-5" /> Use sample form
+              <FileSignature className="size-5"/> Use sample form
             </button>
           </div>
         )}
       </Section>
 
-      {error && <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
+      {error && <p className="rounded-control bg-rose-wash px-4 py-3 text-sm text-rose">{error}</p>}
 
-      <div className="sticky bottom-4 z-10 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
-        <p className="text-sm text-slate-500">
+      <div className="sticky bottom-4 z-10 flex items-center justify-between gap-3 rounded-panel border border-frost-line bg-surface/95 px-4 py-3 shadow-lift backdrop-blur">
+        <p className="text-sm text-ink-muted">
           {ready ? (
             <>
-              Sends a secure link to <span className="font-medium text-slate-800">{facility?.contacts.find((c) => c.id === contactId)?.name}</span>
+              Sends a secure link to <span className="font-medium text-ink">{facility?.contacts.find((c) => c.id === contactId)?.name}</span>
             </>
           ) : (
-            "Fill in all four steps to send"
-          )}
+ "Fill in all four steps to send")}
         </p>
         <button type="button" disabled={!ready || pending} onClick={submit} className={buttonClass("primary", "md")}>
-          {pending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Send request
+          {pending ? <Loader2 className="size-4 animate-spin"/> : <Send className="size-4"/>} Send request
         </button>
       </div>
     </div>
@@ -342,10 +340,10 @@ function Section({ n, title, subtitle, children }: { n: number; title: string; s
   return (
     <Card className="p-5">
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">{n}</span>
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-violet text-xs font-semibold text-ink">{n}</span>
         <div>
-          <h2 className="font-semibold text-slate-900">{title}</h2>
-          {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
+          <h2 className="font-semibold text-ink">{title}</h2>
+          {subtitle && <p className="text-sm text-ink-muted">{subtitle}</p>}
         </div>
       </div>
       {children}

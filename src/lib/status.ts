@@ -1,14 +1,15 @@
 import type { RecordRequest, RequestStatus } from "./types";
 
-export type Tone = "slate" | "red" | "sky" | "violet" | "amber" | "emerald";
+/** Semantic status tones — map to design tokens, never Tailwind palette defaults. */
+export type Tone = "muted" | "rose" | "periwinkle" | "violet" | "waiting" | "filed" | "quarantine";
 
 export const STATUS_META: Record<RequestStatus, { label: string; tone: Tone; hint: string }> = {
-  draft: { label: "Ready to send", tone: "slate", hint: "Prepared but not sent yet" },
-  send_failed: { label: "Send failed", tone: "red", hint: "Delivery did not go through" },
-  sent: { label: "Sent", tone: "sky", hint: "Delivered, not opened yet" },
+  draft: { label: "Ready to send", tone: "muted", hint: "Prepared but not sent yet" },
+  send_failed: { label: "Send failed", tone: "rose", hint: "Delivery did not go through" },
+  sent: { label: "Sent", tone: "periwinkle", hint: "Delivered, not opened yet" },
   opened: { label: "Opened by HSP2", tone: "violet", hint: "They've seen it and are gathering records" },
-  records_sent: { label: "Records sent", tone: "amber", hint: "Arrived, waiting for label review" },
-  filed: { label: "Filed", tone: "emerald", hint: "On the patient page" },
+  records_sent: { label: "Records sent", tone: "waiting", hint: "Arrived, waiting for label review" },
+  filed: { label: "Filed", tone: "filed", hint: "On the patient page" },
 };
 
 export const ACTIVE_STATUSES: RequestStatus[] = ["draft", "send_failed", "sent", "opened", "records_sent"];

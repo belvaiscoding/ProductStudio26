@@ -22,7 +22,7 @@ export function useDemoNow(intervalMs = 15_000) {
   return t;
 }
 
-/** Live "Xh Ym" since a moment. Renders the server-computed value until hydrated. */
+/** Live "Xh Ym"since a moment. Renders the server-computed value until hydrated. */
 export function Elapsed({ since, initialNow, className }: { since: number; initialNow: number; className?: string }) {
   const t = useDemoNow();
   return (

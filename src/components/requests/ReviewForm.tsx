@@ -34,7 +34,7 @@ export function ReviewForm({ requestId, items, segments, docs }: { requestId: st
           return matchItem(items, d.recordType, d.documentDate || null)?.id === item.id;
         });
         const fits = hits.some((s) => inRange(drafts[s.id].documentDate || null, item));
-        return { item, status: fits ? "received" : hits.length ? "out_of_range" : "missing" };
+        return { item, status: fits ? "received": hits.length ? "out_of_range": "missing" };
       }),
     [items, segments, drafts],
   );
@@ -50,7 +50,7 @@ export function ReviewForm({ requestId, items, segments, docs }: { requestId: st
       ),
     );
 
-  if (segments.length === 0) return <p className="text-sm text-slate-500">Nothing to review.</p>;
+  if (segments.length === 0) return <p className="text-sm text-ink-muted">Nothing to review.</p>;
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -64,32 +64,31 @@ export function ReviewForm({ requestId, items, segments, docs }: { requestId: st
             <Card
               key={s.id}
               onClick={() => setActive(s.id)}
-              className={clsx("cursor-pointer p-4 transition", active === s.id ? "ring-2 ring-brand-500" : "hover:border-slate-300", d.confirmed && "bg-emerald-50/30")}
+              className={clsx("cursor-pointer p-4 transition", active === s.id ? "ring-2 ring-violet": "hover:border-frost-line", d.confirmed && "bg-filed-wash/30")}
             >
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate text-xs text-slate-500">
+                  <p className="truncate text-xs text-ink-muted">
                     {doc.filename}
                     {doc.pageCount > 1 && (s.pageEnd > s.pageStart ? ` · pages ${s.pageStart}–${s.pageEnd} of ${doc.pageCount}` : ` · page ${s.pageStart} of ${doc.pageCount}`)}
                   </p>
                   <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm">
-                    <Sparkles className="size-3.5 text-brand-600" />
-                    <span className="text-slate-500">Suggested</span>
-                    <span className="font-medium text-slate-800">{recordTypeLabel(s.suggestedType)}</span>
-                    <Badge tone={low ? "amber" : "emerald"}>{Math.round(s.confidence * 100)}% sure</Badge>
+                    <Sparkles className="size-3.5 text-violet"/>
+                    <span className="text-ink-muted">Suggested</span>
+                    <span className="font-medium text-ink">{recordTypeLabel(s.suggestedType)}</span>
+                    <Badge tone={low ? "waiting": "filed" }>{Math.round(s.confidence * 100)}% sure</Badge>
                   </p>
-                  {s.rationale && <p className="mt-0.5 text-xs text-slate-400">{s.rationale}</p>}
+                  {s.rationale && <p className="mt-0.5 text-xs text-ink-muted">{s.rationale}</p>}
                 </div>
                 {low && !d.confirmed && (
-                  <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-amber-700">
-                    <AlertCircle className="size-3.5" /> Check this one
+                  <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-waiting">
+                    <AlertCircle className="size-3.5"/> Check this one
                   </span>
                 )}
               </div>
               <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr_auto]" onClick={(e) => e.stopPropagation()}>
                 <select
-                  aria-label="Document type"
-                  className={clsx(inputClass, changed && "border-sky-400 bg-sky-50/50")}
+                  aria-label="Document type" className={clsx(inputClass, changed && "border-periwinkle bg-periwinkle-wash/50")}
                   value={d.recordType}
                   onFocus={() => setActive(s.id)}
                   onChange={(e) => set(s.id, { recordType: e.target.value, confirmed: true })}
@@ -102,14 +101,13 @@ export function ReviewForm({ requestId, items, segments, docs }: { requestId: st
                 </select>
                 <input aria-label="Document date" type="date" className={inputClass} value={d.documentDate} onFocus={() => setActive(s.id)} onChange={(e) => set(s.id, { documentDate: e.target.value })} />
                 <button
-                  type="button"
-                  onClick={() => {
+                  type="button" onClick={() => {
                     set(s.id, { confirmed: !d.confirmed });
                     setActive(s.id);
                   }}
-                  className={clsx(buttonClass(d.confirmed ? "primary" : "secondary", "md"), "min-w-28")}
+                  className={clsx(buttonClass(d.confirmed ? "primary": "secondary", "md"), "min-w-28")}
                 >
-                  <Check className="size-4" /> {d.confirmed ? (changed ? "Corrected" : "Confirmed") : "Confirm"}
+                  <Check className="size-4"/> {d.confirmed ? (changed ? "Corrected": "Confirmed") : "Confirm"}
                 </button>
               </div>
             </Card>
@@ -118,35 +116,35 @@ export function ReviewForm({ requestId, items, segments, docs }: { requestId: st
       </div>
 
       <div className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-        {activeDoc && activeSeg && <DocPreview doc={activeDoc} page={activeSeg.pageStart} height="h-[26rem]" />}
+        {activeDoc && activeSeg && <DocPreview doc={activeDoc} page={activeSeg.pageStart} height="h-[26rem]"/>}
 
         <Card>
-          <CardHeader title="Against the doctor's order" subtitle="Updates as you label" />
-          <ul className="divide-y divide-slate-100">
+          <CardHeader title="Against the doctor's order" subtitle="Updates as you label"/>
+          <ul className="divide-y divide-frost-line">
             {checklist.map(({ item, status }) => (
               <li key={item.id} className="flex items-center gap-3 px-5 py-2.5">
-                {status === "received" ? <CheckCircle2 className="size-4 text-emerald-600" /> : status === "out_of_range" ? <AlertCircle className="size-4 text-amber-600" /> : <CircleDashed className="size-4 text-rose-500" />}
+                {status === "received"? <CheckCircle2 className="size-4 text-filed"/> : status === "out_of_range"? <AlertCircle className="size-4 text-waiting"/> : <CircleDashed className="size-4 text-rose"/>}
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm text-slate-800">{recordTypeLabel(item.recordType)}</span>
-                  <span className="block text-xs text-slate-500">{range(item.dateFrom, item.dateTo)}</span>
+                  <span className="block text-sm text-ink">{recordTypeLabel(item.recordType)}</span>
+                  <span className="block text-xs text-ink-muted">{range(item.dateFrom, item.dateTo)}</span>
                 </span>
-                <span className={clsx("text-xs font-medium", status === "received" ? "text-emerald-700" : status === "out_of_range" ? "text-amber-700" : "text-rose-600")}>
-                  {status === "received" ? "Received" : status === "out_of_range" ? "Outside time frame" : "Missing"}
+                <span className={clsx("text-xs font-medium", status === "received"? "text-filed": status === "out_of_range"? "text-waiting": "text-rose")}>
+                  {status === "received"? "Received": status === "out_of_range"? "Outside time frame": "Missing" }
                 </span>
               </li>
             ))}
           </ul>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
-            <span className="flex items-center gap-2 text-sm text-slate-500">
-              <FileStack className="size-4" /> {confirmedCount} of {segments.length} confirmed
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-frost-line px-5 py-4">
+            <span className="flex items-center gap-2 text-sm text-ink-muted">
+              <FileStack className="size-4"/> {confirmedCount} of {segments.length} confirmed
               {confirmedCount < segments.length && (
-                <button type="button" onClick={() => setDrafts((all) => Object.fromEntries(Object.entries(all).map(([k, v]) => [k, { ...v, confirmed: true }])))} className="font-medium text-brand-700 hover:underline">
+                <button type="button" onClick={() => setDrafts((all) => Object.fromEntries(Object.entries(all).map(([k, v]) => [k, { ...v, confirmed: true }])))} className="font-medium text-violet hover:underline">
                   Confirm all
                 </button>
               )}
             </span>
             <button type="button" disabled={pending || confirmedCount < segments.length} onClick={file} className={buttonClass("primary", "md")}>
-              {pending && <Loader2 className="size-4 animate-spin" />} File to patient page
+              {pending && <Loader2 className="size-4 animate-spin"/>} File to patient page
             </button>
           </div>
         </Card>

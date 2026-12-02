@@ -26,7 +26,7 @@ export interface PendingItem {
 export function AccessRequests({ items }: { items: PendingItem[] }) {
   if (items.length === 0) return null;
   return (
-    <ul className="divide-y divide-sun-300/40">
+    <ul className="divide-y divide-frost-line">
       {items.map((item, i) => (
         <Row key={item.id} item={item} index={i} />
       ))}
@@ -52,29 +52,29 @@ function Row({ item, index }: { item: PendingItem; index: number }) {
     <li className="animate-stagger flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3.5" style={{ "--i": index } as React.CSSProperties}>
       <Avatar initials={item.initials} role={item.role} />
       <div className="min-w-[10rem] flex-1">
-        <p className="text-sm font-medium text-slate-900">
+        <p className="text-sm font-medium text-ink">
           {item.name} <RoleTag role={item.role} />
         </p>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-ink-muted">
           {item.patientLabel && (
             <>
               wants to join{" "}
-              <Link href={`/patients/${item.patientId}#care-team`} className="font-medium text-brand-700 hover:underline">
+              <Link href={`/patients/${item.patientId}#care-team`} className="font-medium text-violet hover:underline">
                 {item.patientLabel}
               </Link>
-              {" · "}
+              {"· "}
             </>
           )}
           {item.reason}
-          {item.note && <span className="text-slate-500"> · &ldquo;{item.note}&rdquo;</span>}
+          {item.note && <span className="text-ink-muted"> · &ldquo;{item.note}&rdquo;</span>}
         </p>
-        <p className="text-xs text-slate-400">{item.when}</p>
-        {error && <p className="mt-1 text-xs text-rose-700">{error}</p>}
+        <p className="text-xs text-ink-muted">{item.when}</p>
+        {error && <p className="mt-1 text-xs text-rose">{error}</p>}
       </div>
       {result ? (
-        <span className="animate-pop-in inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-medium text-slate-700 ring-1 ring-slate-200">
-          {result === "approve" ? <Check className="size-4 text-emerald-600" /> : <X className="size-4 text-slate-500" />}
-          {result === "approve" ? `${item.name.split(" ")[0]} added` : "Declined"}
+        <span className="animate-pop-in inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-sm font-medium text-ink ring-1 ring-frost-line">
+          {result === "approve"? <Check className="size-4 text-filed"/> : <X className="size-4 text-ink-muted"/>}
+          {result === "approve"? `${item.name.split(" ")[0]} added` : "Declined"}
         </span>
       ) : (
         <div className="flex gap-2">
@@ -82,7 +82,7 @@ function Row({ item, index }: { item: PendingItem; index: number }) {
             Deny
           </button>
           <button type="button" disabled={pending} onClick={() => decide("approve")} className={buttonClass("primary", "sm")}>
-            {pending ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />} Approve
+            {pending ? <Loader2 className="size-3.5 animate-spin"/> : <Check className="size-3.5"/>} Approve
           </button>
         </div>
       )}

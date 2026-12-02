@@ -85,7 +85,7 @@ export function umrfPdf(input: UmrfInput): Buffer {
 
   p.heading("6. Authorization");
   p.paragraph(
-    "I authorize the release of the information above. I understand this authorization may be revoked in writing at any time except to the extent action has already been taken. This authorization expires 90 days from the date signed. Information disclosed may be subject to redisclosure by the recipient.",
+ "I authorize the release of the information above. I understand this authorization may be revoked in writing at any time except to the extent action has already been taken. This authorization expires 90 days from the date signed. Information disclosed may be subject to redisclosure by the recipient.",
     8.5,
   );
   p.gap(10);
@@ -271,7 +271,7 @@ export function clinicalPages(input: ClinicalDocInput): PdfOp[][] {
     p.paragraph(body);
   }
   p.gap(10);
-  p.text(`Electronically signed by ${input.author}`, { size: 9, font: "italic" });
+  p.text(`Electronically signed by ${input.author}`, { size: 9, font: "italic"});
   p.muted(`Signed ${usDate(input.date)}`);
   pages.push(p.ops);
   return pages;
@@ -289,7 +289,7 @@ export function compiledScanPdf(docs: ClinicalDocInput[], scannedBy: string, sca
     { kind: "rect" as const, x: 0, y: PAGE_H - 22, w: PAGE_W, h: 22, fill: [0.9, 0.9, 0.88] as [number, number, number] },
     { kind: "text" as const, x: 54, y: PAGE_H - 15, text: `SCANNED ${usDate(scannedOn)} - ${scannedBy}`, size: 7.5, font: "mono" as const, color: [0.35, 0.35, 0.35] as [number, number, number] },
     { kind: "text" as const, x: PAGE_W - 130, y: PAGE_H - 15, text: `Page ${i + 1} of ${total}`, size: 7.5, font: "mono" as const, color: [0.35, 0.35, 0.35] as [number, number, number] },
-    ...ops.map((op) => (op.kind === "text" ? { ...op, y: op.y - 14 } : op.kind === "rect" ? { ...op, y: op.y - 14 } : { ...op, y1: op.y1 - 14, y2: op.y2 - 14 })),
+    ...ops.map((op) => (op.kind === "text"? { ...op, y: op.y - 14 } : op.kind === "rect"? { ...op, y: op.y - 14 } : { ...op, y1: op.y1 - 14, y2: op.y2 - 14 })),
   ]);
   return buildPdf(stamped, "Scanned medical records");
 }

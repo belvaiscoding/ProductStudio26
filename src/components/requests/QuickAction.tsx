@@ -33,10 +33,10 @@ export function QuickAction({ id, status, contactId, overdue }: { id: string; st
       </button>
     );
   }
-  if ((status === "sent" || status === "opened") && overdue) {
+  if ((status === "sent"|| status === "opened") && overdue) {
     return (
       <button type="button" disabled={pending} onClick={() => start(() => resendAction(id, contactId, true))} className={buttonClass("secondary", "sm")}>
-        {pending ? spin : <BellRing className="size-4 text-orange-500" aria-hidden />} Send reminder
+        {pending ? spin : <BellRing className="size-4 text-waiting" aria-hidden />} Send reminder
       </button>
     );
   }

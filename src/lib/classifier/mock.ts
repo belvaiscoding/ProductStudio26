@@ -3,7 +3,7 @@ import { extractPdfPages } from "./pdfText";
 import type { ClassificationResult, ClassifierInput, DocumentClassifier, SegmentSuggestion } from "./types";
 
 function keywordPattern(keyword: string) {
-  const escaped = keyword.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/_/g, " ");
+  const escaped = keyword.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/_/g, "");
   return new RegExp(`\\b${escaped}\\b`, "gi");
 }
 
@@ -13,11 +13,11 @@ const PATTERNS = RECORD_TYPES.filter((t) => t.id !== "other").map((t) => ({
   titles: t.titles.map((title) => new RegExp(`^\\s*${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "im")),
 }));
 
-/** Splits "StAgnes_OperativeReport-2023.pdf" into "st agnes operative report 2023 pdf". */
+/** Splits "StAgnes_OperativeReport-2023.pdf"into "st agnes operative report 2023 pdf". */
 function normalizeFilename(filename: string) {
   return filename
     .replace(/([a-z])([A-Z])/g, "$1 $2")
-    .replace(/[_\-.]+/g, " ")
+    .replace(/[_\-.]+/g, "")
     .toLowerCase();
 }
 
@@ -79,7 +79,7 @@ export class MockClassifier implements DocumentClassifier {
   }
 
   classifySync(input: ClassifierInput): ClassificationResult {
-    const isPdf = input.mimeType === "application/pdf" || input.filename.toLowerCase().endsWith(".pdf");
+    const isPdf = input.mimeType === "application/pdf"|| input.filename.toLowerCase().endsWith(".pdf");
     if (!isPdf) {
       return { pageCount: 1, layout: "single", segments: [fromFilename(input, 1)] };
     }
@@ -97,7 +97,7 @@ export class MockClassifier implements DocumentClassifier {
       const confidence = best.score === 0 ? 0.3 : Math.min(0.98, 0.7 + (best.titleHit ? 0.14 : 0) + Math.min(margin, 10) * 0.014);
       return {
         page: i + 1,
-        type: best.score === 0 ? "other" : best.id,
+        type: best.score === 0 ? "other": best.id,
         confidence,
         date: findDate(text),
         continued,
@@ -121,12 +121,10 @@ export class MockClassifier implements DocumentClassifier {
         documentDate: page.date,
         rationale: page.titleHit
           ? `Page title reads "${recordTypeLabel(page.type)}".`
-          : page.type === "other"
-            ? "No recognizable document type on this page."
-            : `Page text mentions ${recordTypeLabel(page.type).toLowerCase()} terms.`,
+          : page.type === "other"? "No recognizable document type on this page.": `Page text mentions ${recordTypeLabel(page.type).toLowerCase()} terms.`,
       });
     }
 
-    return { pageCount, layout: segments.length > 1 ? "compiled" : "single", segments };
+    return { pageCount, layout: segments.length > 1 ? "compiled": "single", segments };
   }
 }

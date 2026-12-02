@@ -16,7 +16,7 @@ export interface SegmentSuggestion {
 
 export interface ClassificationResult {
   pageCount: number;
-  /** "compiled" means one file holds several documents, as with a scanned paper chart. */
+  /** "compiled"means one file holds several documents, as with a scanned paper chart. */
   layout: "single" | "compiled";
   segments: SegmentSuggestion[];
 }

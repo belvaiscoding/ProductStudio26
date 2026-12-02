@@ -18,31 +18,31 @@ export function duration(ms: number): string {
 
 export function ago(ms: number, now: number): string {
   const d = now - ms;
-  return d < MIN ? "just now" : `${duration(d)} ago`;
+  return d < MIN ? "just now": `${duration(d)} ago`;
 }
 
 export function dateTime(ms: number): string {
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(ms);
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}).format(ms);
 }
 
 export function time(ms: number): string {
-  return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(ms);
+  return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit"}).format(ms);
 }
 
 export function weekdayTime(ms: number): string {
-  return new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(ms);
+  return new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}).format(ms);
 }
 
-/** "2023-06-14" to "Jun 14, 2023", without time-zone drift. */
+/** "2023-06-14"to "Jun 14, 2023", without time-zone drift. */
 export function isoDay(iso: string | null | undefined): string {
   if (!iso) return "Undated";
   const [y, m, d] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC"}).format(Date.UTC(y, m - 1, d));
 }
 
 export function monthYear(iso: string): string {
   const [y, m] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).format(Date.UTC(y, m - 1, 1));
+  return new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC"}).format(Date.UTC(y, m - 1, 1));
 }
 
 export function range(from: string, to: string): string {

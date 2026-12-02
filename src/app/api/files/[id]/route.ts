@@ -16,7 +16,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   const user = await currentUser();
   if (!viaLink && !repo.hasAccess(user.id, doc.patientId)) return new Response("Forbidden", { status: 403 });
   // Records flagged as the wrong patient are quarantined: nobody on the chart side can open them.
-  if (!viaLink && doc.kind === "received" && request && isQuarantined(request)) {
+  if (!viaLink && doc.kind === "received"&& request && isQuarantined(request)) {
     return new Response("These pages were flagged as belonging to a different patient and are quarantined.", { status: 410 });
   }
 
@@ -25,9 +25,9 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   const download = req.nextUrl.searchParams.get("download") === "1";
   return new Response(new Uint8Array(bytes), {
     headers: {
-      "Content-Type": doc.mimeType,
-      "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${doc.filename.replace(/"/g, "")}"`,
-      "Cache-Control": "private, max-age=300",
+ "Content-Type": doc.mimeType,
+ "Content-Disposition": `${download ? "attachment": "inline" }; filename="${doc.filename.replace(/"/g, "")}"`,
+ "Cache-Control": "private, max-age=300",
     },
   });
 }

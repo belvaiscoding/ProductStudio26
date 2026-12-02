@@ -1,12 +1,7 @@
 export type Role = "uc" | "nurse" | "doctor";
 
 export type RequestStatus =
-  | "draft"
-  | "send_failed"
-  | "sent"
-  | "opened"
-  | "records_sent"
-  | "filed";
+  | "draft" | "send_failed" | "sent" | "opened" | "records_sent" | "filed";
 
 export type FlagType = "incorrect" | "need_more";
 
@@ -145,20 +140,7 @@ export interface Segment {
 }
 
 export type EventType =
-  | "created"
-  | "sent"
-  | "send_failed"
-  | "resent"
-  | "reminder"
-  | "opened"
-  | "records_sent"
-  | "filed"
-  | "flagged"
-  | "followup_created"
-  | "access_granted"
-  | "access_requested"
-  | "access_denied"
-  | "escalated";
+  | "created" | "sent" | "send_failed" | "resent" | "reminder" | "opened" | "records_sent" | "filed" | "flagged" | "followup_created" | "access_granted" | "access_requested" | "access_denied" | "escalated";
 
 export interface AuditEvent {
   id: string;
@@ -173,15 +155,7 @@ export interface AuditEvent {
 }
 
 export type NotificationKind =
-  | "records_arrived"
-  | "filed"
-  | "opened"
-  | "send_failed"
-  | "escalation"
-  | "followup"
-  | "access_granted"
-  | "access_request"
-  | "access_denied";
+  | "records_arrived" | "filed" | "opened" | "send_failed" | "escalation" | "followup" | "access_granted" | "access_request" | "access_denied";
 
 export interface AppNotification {
   id: string;

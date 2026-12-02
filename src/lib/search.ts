@@ -9,7 +9,7 @@ export interface PatientHit {
   pending: boolean;
 }
 
-/** "1959-03-14" to every way a nurse might type it, so "3/14/59" and "03-14-1959" both land. */
+/** "1959-03-14"to every way a nurse might type it, so "3/14/59"and "03-14-1959"both land. */
 function dobForms(iso: string): string[] {
   const [y, m, d] = iso.split("-");
   const mm = String(Number(m));
@@ -18,7 +18,7 @@ function dobForms(iso: string): string[] {
 }
 
 function haystack(p: Patient): string {
-  return [p.firstName, p.lastName, `${p.firstName} ${p.lastName}`, `${p.lastName}, ${p.firstName}`, p.mrn, ...dobForms(p.dob)].join(" ").toLowerCase();
+  return [p.firstName, p.lastName, `${p.firstName} ${p.lastName}`, `${p.lastName}, ${p.firstName}`, p.mrn, ...dobForms(p.dob)].join("").toLowerCase();
 }
 
 const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -39,7 +39,7 @@ export function searchPatients(query: string, userId: string): PatientHit[] {
     .map<PatientHit>((patient) => {
       const member = mine.has(patient.id);
       const latest = member ? undefined : repo.latestAccessRequest(userId, patient.id);
-      return { patient, member, pending: latest?.status === "pending" };
+      return { patient, member, pending: latest?.status === "pending"};
     });
   return hits.sort((a, b) => Number(b.member) - Number(a.member) || a.patient.lastName.localeCompare(b.patient.lastName));
 }

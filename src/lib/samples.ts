@@ -45,7 +45,7 @@ export function sampleUmrf(input: {
     witness: input.witness,
     signedOn: isoDate(input.signedOn),
   });
-  return { bytes, filename: `UMRF_signed_${input.patient.lastName}.pdf`, mimeType: "application/pdf" };
+  return { bytes, filename: `UMRF_signed_${input.patient.lastName}.pdf`, mimeType: "application/pdf"};
 }
 
 function camel(label: string) {
@@ -81,7 +81,7 @@ export function sampleRecordFiles(
   const short = facility.shortName.replace(/[^a-zA-Z]/g, "");
   if (layout === "compiled") {
     const bytes = compiledScanPdf(inputs, `${facility.shortName} HIM`, isoDate(today));
-    return [{ bytes, filename: `${short}_MedicalRecords_Scan_${patient.lastName}.pdf`, mimeType: "application/pdf" }];
+    return [{ bytes, filename: `${short}_MedicalRecords_Scan_${patient.lastName}.pdf`, mimeType: "application/pdf"}];
   }
   return inputs.map((input) => ({
     bytes: clinicalPdf(input),

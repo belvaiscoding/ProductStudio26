@@ -99,14 +99,14 @@ export const ORDER_PRESETS: OrderPreset[] = [
       { recordType: "operative_report", yearsBack: 5 },
       { recordType: "pathology_report", yearsBack: 5 },
       { recordType: "discharge_summary", yearsBack: 5 },
-      { recordType: "imaging_report", yearsBack: 2, note: "CT abdomen/pelvis" },
+      { recordType: "imaging_report", yearsBack: 2, note: "CT abdomen/pelvis"},
     ],
   },
   {
     id: "cardiac_history",
     label: "Cardiac history",
     items: [
-      { recordType: "cardiology_report", yearsBack: 3, note: "Most recent cath and echo" },
+      { recordType: "cardiology_report", yearsBack: 3, note: "Most recent cath and echo"},
       { recordType: "discharge_summary", yearsBack: 3 },
       { recordType: "medication_list", yearsBack: 1 },
     ],

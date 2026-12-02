@@ -177,7 +177,7 @@ export function getSetting(key: string, fallback: string): string {
 
 export function setSetting(key: string, value: string) {
   run(
-    "INSERT INTO settings (key, value) VALUES (:key, :value) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+ "INSERT INTO settings (key, value) VALUES (:key, :value) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
     { key, value },
   );
 }

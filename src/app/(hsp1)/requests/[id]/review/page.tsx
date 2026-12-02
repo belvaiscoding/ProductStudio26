@@ -25,13 +25,13 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <Link href={`/requests/${r.id}`} className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
-        <ChevronLeft className="size-4" /> {r.code}
+      <Link href={`/requests/${r.id}`} className="mb-3 inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink">
+        <ChevronLeft className="size-4"/> {r.code}
       </Link>
       <PageHeader
         eyebrow={`${r.code} · from ${facility.name}`}
         title={`Review records for ${patientName(patient)}`}
-        subtitle={`${docs.length} file${docs.length === 1 ? "" : "s"} arrived ${ago(r.recordsSentAt!, now())}. Serona suggested a label for each document. Confirm or correct, then file.`}
+        subtitle={`${docs.length} file${docs.length === 1 ? "": "s"} arrived ${ago(r.recordsSentAt!, now())}. Serona suggested a label for each document. Confirm or correct, then file.`}
       />
       <ReviewForm requestId={r.id} items={repo.itemsFor(r.id)} segments={segments} docs={docs} />
     </>
