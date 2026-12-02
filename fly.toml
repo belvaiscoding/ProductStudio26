@@ -1,7 +1,6 @@
 # Serona production on Fly.io (MACHINES)
-# App name must be globally unique; change if taken.
-app = "serona-health"
-primary_region = "ord" # Chicago
+app = "serona"
+primary_region = "iad" # Ashburn — matches existing `serona` app
 
 [build]
   args = {}
