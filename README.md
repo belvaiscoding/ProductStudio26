@@ -94,6 +94,44 @@ Brand concept: **calm light over hard data**. The pitch-deck iridescent aurora i
 - **Signature UI**: `Aurora`, `FrostPanel`, `RouteLine`, `HeroStat`, `SheetStack`, `Field`, `TickNumber`, `Stamp` in `src/components/ui.tsx`.
 - **Dev**: open `/styleguide` (not in nav) for tokens, type, primitives and motion. Run `node scripts/contrast-check.mjs` for WCAG AA pairs.
 
+## Deploy to `serona.health` (Fly.io + Porkbun)
+
+Production runs on **Fly.io** with a persistent volume for the SQLite file + uploads (so data survives redeploys — unlike Vercel’s `/tmp`).
+
+**Prerequisites:** Fly.io account, `flyctl` installed (`brew install flyctl`), `serona.health` in Porkbun.
+
+```bash
+# 1. Create the app (uses Dockerfile + fly.toml; app name must be globally unique)
+fly auth login
+fly launch --no-deploy --region ord   # if prompted, confirm serona-health
+
+# 2. Create the persistent volume (must match fly.toml primary_region)
+fly volumes create serona_data --region ord --size 1
+
+# 3. Deploy (builds remotely, so no local Docker needed)
+fly deploy --remote-only
+
+# 4. Check the built-in URL is live
+fly status
+fly logs
+#   https://serona-health.fly.dev
+```
+
+**Porkbun DNS (point the domain at Fly):**
+1. Porkbun → Domain Management → `serona.health` → **DNS**
+2. Add `A` / `@` → the IPv4 shown by `fly ips list` (apex)
+3. Add `CNAME` / `www` → `serona-health.fly.dev` (Fly’s CNAME; if Fly shows `serona-health.fly.dev`, use that)
+4. Wait 5–30 min for propagation, then attach the domain in Fly:
+   ```bash
+   fly certs add serona.health -a serona-health
+   fly certs add www.serona.health -a serona-health
+   ```
+   Fly auto-issues Let’s Encrypt HTTPS. Don’t change nameservers — keep Porkbun DNS and just add those records.
+
+**Updates:** `git push` then `fly deploy --remote-only` from the repo. DB seeds automatically on first boot (empty `users` table).
+
+**Config files:** `Dockerfile` (Node 22, standalone), `fly.toml` (mounts `/app/data`), `next.config.ts` (`output: "standalone"`), `SERONA_DATA_DIR` env (see `src/lib/db/index.ts`).
+
 ## Decisions made along the way
 
 - Added a **Filed** status after *Records sent*, for when labels have been confirmed and documents are on the patient page.

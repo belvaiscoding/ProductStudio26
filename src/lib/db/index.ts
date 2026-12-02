@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { seedDatabase } from "./seed";
 
-export const DATA_DIR = path.join(process.cwd(), "data");
+export const DATA_DIR = process.env.SERONA_DATA_DIR ?? path.join(process.cwd(), "data");
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 const DB_PATH = path.join(DATA_DIR, "serona.db");
 
