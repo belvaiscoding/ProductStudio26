@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2, FileText, LinkIcon, Lock, ShieldCheck, Upload } from "lucide-react";
+import { CheckCircle2, FileText, LinkIcon } from "lucide-react";
 import { DocPreview } from "@/components/DocPreview";
 import { Hsp2Upload, MarkOpened } from "@/components/hsp2/Hsp2Upload";
 import { PortalAuth, PortalSignOut } from "@/components/hsp2/PortalAuth";
@@ -48,20 +48,6 @@ export default async function SecureLinkPage({ params, searchParams }: { params:
           <p className="mt-3 max-w-md font-statement text-base text-ink sm:text-lg">
             {`${requester?.name} sent this to ${contact.name} at ${facility.name}. Sign in or create an account to see the patient and what's needed.`}
           </p>
-          <ul className="mt-6 space-y-3 text-sm text-ink">
-            <li className="flex gap-2.5">
-              <Upload className="mt-0.5 size-4 shrink-0 text-violet" aria-hidden />
-              <span>Upload what they asked for right here. No faxing, no phone tag.</span>
-            </li>
-            <li className="flex gap-2.5">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-violet" aria-hidden />
-              <span>Everything you send stays on your account, so you can look back at it later.</span>
-            </li>
-            <li className="flex gap-2.5">
-              <Lock className="mt-0.5 size-4 shrink-0 text-violet" aria-hidden />
-              <span>Patient details never go out by email. They only show up after you sign in.</span>
-            </li>
-          </ul>
           <p className="mt-6 font-mono text-xs text-ink-muted tabular">{r.code}</p>
         </FrostPanel>
 

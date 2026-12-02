@@ -17,7 +17,7 @@ export default function SecureLinkLayout({ children }: { children: React.ReactNo
         </div>
       </header>
       <main className="relative z-10 mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">{children}</main>
-      <footer className="relative z-10 pb-10 text-center text-xs text-ink-muted">Serona Secure Records · files and messages are encrypted in transit</footer>
+      <footer className="relative z-10 pb-10 text-center text-xs text-ink-muted">Serona Secure Records</footer>
     </div>
   );
 }

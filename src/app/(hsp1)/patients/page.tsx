@@ -20,7 +20,7 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader eyebrow={user.unit} title="Patients" subtitle="Find anyone by name, birth date or MRN. You can see charts for patients you're on the care team for."/>
+      <PageHeader eyebrow={user.unit} title="Patients" subtitle="Search by name, birth date or MRN."/>
       <div className="mb-6">
         <PatientSearch initialQuery={q} />
       </div>

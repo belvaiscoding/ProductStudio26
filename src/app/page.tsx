@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Building2, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Aurora } from "@/components/Aurora";
 import { Logo } from "@/components/Logo";
 import { EnterAs } from "@/components/shell/EnterAs";
@@ -13,7 +13,6 @@ import { currentUser } from "@/lib/session";
 export default async function HomePage() {
   const users = repo.users();
   const current = await currentUser();
-  const home = repo.homeFacility();
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-mist">
@@ -37,27 +36,9 @@ export default async function HomePage() {
         <FrostPanel className="px-6 py-8 sm:px-8 sm:py-10">
           <p className="text-label">Serona · Mercy Ridge Medical Center</p>
           <h1 className="mt-3 font-display text-[28px] leading-tight text-violet sm:text-[44px]">Outside records, without the fax.</h1>
-          <p className="mt-3 max-w-xl font-statement text-base text-ink sm:text-lg">
-            {home.name} asks other hospitals for patient records over a secure link, then tracks, reviews and files what comes back. No fax machine involved.
+          <p className="mt-4 max-w-md font-statement text-base text-ink sm:text-lg">
+            Mercy Ridge staff sign in on the right. If another hospital sent you a request, use the link in your email.
           </p>
-          <ul className="mt-6 space-y-3 text-sm text-ink">
-            <li className="flex gap-2.5">
-              <Building2 className="mt-0.5 size-4 shrink-0 text-violet" aria-hidden />
-              <span>
-                <span className="font-medium">Mercy Ridge staff</span>: choose your account on the right to open your unit.
-              </span>
-            </li>
-            <li className="flex gap-2.5">
-              <Lock className="mt-0.5 size-4 shrink-0 text-violet" aria-hidden />
-              <span>
-                <span className="font-medium">Other hospitals</span>: use the secure link in your email, then sign in or create an account.
-              </span>
-            </li>
-            <li className="flex gap-2.5">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-violet" aria-hidden />
-              <span>Each person only sees the charts for patients on their care team. You can switch accounts any time from the menu at the top right.</span>
-            </li>
-          </ul>
         </FrostPanel>
 
         <FrostPanel className="overflow-hidden">

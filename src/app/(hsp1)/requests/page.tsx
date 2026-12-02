@@ -54,7 +54,7 @@ export default async function Dashboard() {
       <PageHeader
         eyebrow={`${user.unit} · Outside records`}
         title={`Good ${greeting(t)}, ${greetingName(user.name)}`}
-        subtitle="Outside-records requests for your patients, longest wait first."/>
+        subtitle="Open requests for your patients, longest wait first."/>
 
       <form action="/patients" role="search" className="relative mb-6">
         <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-muted" aria-hidden />

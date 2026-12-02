@@ -27,7 +27,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader
-        title="Inbox" subtitle="Every message Serona has sent or received on your behalf."/>
+        title="Inbox" subtitle="Messages about your requests."/>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {(
           [
