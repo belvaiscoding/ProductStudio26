@@ -6,7 +6,7 @@ import { enterAsUser } from "@/app/actions";
 import { Avatar, RoleTag } from "@/components/ui";
 import type { User } from "@/lib/types";
 
-/** Landing-page role picker — sets the demo user cookie and opens the portal. */
+/** Staff account picker on the home page. Sets the session cookie and opens the portal. */
 export function EnterAs({ users, currentId }: { users: User[]; currentId: string }) {
   return (
     <ul className="divide-y divide-frost-line">

@@ -69,7 +69,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
           </p>
         </div>
         <Link href={`/r/${r.token}`} target="_blank" className="inline-flex items-center gap-1.5 rounded-control border border-dashed border-frost-line px-3 py-1.5 text-xs font-medium text-ink-muted hover:border-violet hover:text-violet">
-          <Link2 className="size-3.5" /> Open HSP2&apos;s secure link <ExternalLink className="size-3" />
+          <Link2 className="size-3.5" /> Open their secure link <ExternalLink className="size-3" />
         </Link>
       </div>
 
@@ -192,7 +192,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
 
           {umrf && (
             <Card>
-              <CardHeader title="Signed release form (UMRF)" subtitle={`Attached ${dateTime(umrf.uploadedAt)}${umrf.source === "camera"? "· phone photo": "" }`} />
+              <CardHeader title="Universal Medical Request" subtitle={`Attached ${dateTime(umrf.uploadedAt)}${umrf.source === "camera"? " · phone photo": "" }`} />
               <div className="p-4">
                 <DocPreview doc={umrf} height="h-[28rem]"/>
               </div>
@@ -231,7 +231,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
           </Card>
           <Card>
             <CardHeader
-              title="Emails sent" subtitle="Simulated, nothing leaves this demo" action={
+              title="Emails" subtitle="Messages sent about this request" action={
                 <Link href={`/inbox?request=${r.id}`} className="text-xs font-medium text-violet hover:underline">
                   Open inbox
                 </Link>

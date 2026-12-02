@@ -31,7 +31,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
       <PageHeader
         eyebrow={`${r.code} · from ${facility.name}`}
         title={`Review records for ${patientName(patient)}`}
-        subtitle={`${docs.length} file${docs.length === 1 ? "": "s"} arrived ${ago(r.recordsSentAt!, now())}. Serona suggested a label for each document. Confirm or correct, then file.`}
+        subtitle={`${docs.length} file${docs.length === 1 ? "": "s"} arrived ${ago(r.recordsSentAt!, now())}. Check the label on each one, fix any that are wrong, then file them.`}
       />
       <ReviewForm requestId={r.id} items={repo.itemsFor(r.id)} segments={segments} docs={docs} />
     </>

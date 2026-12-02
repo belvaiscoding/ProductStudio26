@@ -20,7 +20,7 @@ export default async function NewRequestPage({ searchParams }: { searchParams: P
       <Link href="/requests" className="mb-3 inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink">
         <ChevronLeft className="size-4"/> Requests
       </Link>
-      <PageHeader title="New records request" subtitle="Copy the doctor's order, pick a verified hospital, attach the signed form. Serona handles the rest."/>
+      <PageHeader title="New records request" subtitle="Enter the doctor's order, choose a hospital, and attach the signed form."/>
       <NewRequestForm
         patients={patients}
         doctors={users.filter((u) => u.role === "doctor")}

@@ -6,7 +6,7 @@ export const USER_COOKIE = "serona_user";
 const DEFAULT_USER = "u-dana";
 
 /**
- * Demo "login": the role switcher stores a user id in a cookie.
+ * Staff sign-in: the account picker stores a user id in a cookie.
  * Real authentication (SSO/SAML via the hospital IdP) would replace only this function.
  */
 export async function currentUser(): Promise<User> {

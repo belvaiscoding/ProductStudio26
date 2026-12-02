@@ -1,3 +1,4 @@
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { all, get, insert, run, transaction, update } from "./db";
 import { flagReasonMeta } from "./flagReasons";
 import { newId, newToken } from "./ids";
@@ -17,6 +18,37 @@ import type { DocumentSource, EventType, FlagReason, FlagType, Patient, RecordRe
 export const patientName = (p: Pick<Patient, "firstName" | "lastName">) => `${p.firstName} ${p.lastName}`;
 export const patientShort = (p: Pick<Patient, "firstName" | "lastName">) => `${p.firstName[0]}. ${p.lastName}`;
 const initials = (p: Pick<Patient, "firstName" | "lastName">) => `${p.firstName[0]}.${p.lastName[0]}.`;
+
+function hashPassword(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  return `${salt}:${scryptSync(password, salt, 32).toString("hex")}`;
+}
+
+function passwordMatches(password: string, stored: string) {
+  const [salt, hash] = stored.split(":");
+  if (!salt || !hash) return false;
+  const expected = Buffer.from(hash, "hex");
+  const actual = scryptSync(password, salt, expected.length);
+  return timingSafeEqual(expected, actual);
+}
+
+/** Someone at another hospital creates a login for the secure portal. */
+export function createPortalAccount(input: { name: string; email: string; organization?: string; password: string }) {
+  const email = input.email.trim().toLowerCase();
+  if (!input.name.trim()) throw new Error("Add your name.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("That email address doesn't look right.");
+  if (input.password.length < 8) throw new Error("Use at least 8 characters for your password.");
+  if (repo.portalAccountByEmail(email)) throw new Error("There's already an account with that email. Try signing in.");
+  const id = newId("pa");
+  insert("portalAccounts", { id, name: input.name.trim(), email, organization: input.organization?.trim() || null, passwordHash: hashPassword(input.password), createdAt: now() });
+  return id;
+}
+
+/** Returns the account id when the email and password match, otherwise null. */
+export function checkPortalLogin(email: string, password: string): string | null {
+  const account = repo.portalAccountByEmail(email);
+  return account && passwordMatches(password, account.passwordHash) ? account.id : null;
+}
 
 export interface Actor {
   name: string;
@@ -106,7 +138,7 @@ export type AccessResult = { ok: true; id: string } | { ok: false; error: string
 
 /**
  * Someone who isn't on the care team asks to join it. The whole team is notified (anyone on it can approve),
- * and the attending gets a mock email so it isn't missed on a busy shift.
+ * and the attending gets a email so it isn't missed on a busy shift.
  */
 export function requestAccess(patientId: string, requester: User, input: { reason: string; note?: string | null }, opts: { at?: number } = {}): AccessResult {
   const patient = repo.patientById(patientId);
@@ -369,13 +401,13 @@ export function dispatch(requestId: string, actor: Actor, kind: DispatchKind, op
         : `New records request ${request.code} from ${home.shortName}`;
   const lead =
     kind === "reminder"? `${home.name} is still waiting on records for patient ${initials(patient)} (request ${request.code}). The patient is currently admitted and care is waiting on these records.`
-      : `${home.name} (5 West) is requesting medical records for patient ${initials(patient)}, who is currently admitted. A signed Universal Medical Request Form is attached.`;
+      : `${home.name} (5 West) is requesting medical records for patient ${initials(patient)}, who is currently admitted. The signed Universal Medical Request is attached.`;
   sendEmail({
     side: "hsp2",
     toName: contact.name,
     toEmail: contact.email,
     subject,
-    body: `Hi ${contact.name.split(" ")[0]},\n\n${lead}\n\nOpen the secure link to see what's needed and upload the records. You don't need an account. Patient details are only shown behind the link, never in email.\n\nThis link was sent to you as a verified contact for ${facility.name}.`,
+    body: `Hi ${contact.name.split(" ")[0]},\n\n${lead}\n\nOpen the secure link, sign in or create an account, and upload the records. Patient details are only shown behind the link, never in email.\n\nThis link was sent to you as a verified contact for ${facility.name}.`,
     ctaLabel: "Open secure request",
     ctaHref: `/r/${request.token}`,
     requestId,
@@ -674,7 +706,7 @@ export function flagRequest(requestId: string, input: FlagInput, actor: User, op
     notifyUsers(clerksFor(request), {
       kind: "followup",
       title: `Follow-up ready to send: ${child.code}`,
-      body: `${actor.name} flagged ${request.code} for ${patientShort(patient)} (${label}). Everything is pre-filled. Review and send.`,
+      body: `${actor.name} flagged ${request.code} for ${patientShort(patient)} (${label}). Everything is filled in. Review and send.`,
       href: `/requests/${childId}`,
       requestId: childId,
       patientId: patient.id,
@@ -682,6 +714,27 @@ export function flagRequest(requestId: string, input: FlagInput, actor: User, op
     });
     return childId;
   });
+}
+
+/**
+ * One tap from the patient page: the other hospital sent something that wasn't requested, so ask again for what we
+ * actually need and send it right away. Reuses the signed form from the original request.
+ */
+export function autoRequestCorrect(requestId: string, actor: User): string {
+  const { request } = load(requestId);
+  const items = repo.itemsFor(requestId);
+  const cov = coverage(items, repo.segmentsFor(requestId));
+  if (cov.extras.length === 0) throw new Error("Everything on this request was something we asked for.");
+  if (request.flagType) throw new Error("A follow-up has already been started for this request.");
+  const needed = cov.gaps.length > 0 ? cov.gaps.map((g) => g.item) : items;
+  const unwanted = [...new Set(cov.extras.map((s) => recordTypeLabel(s.recordType).toLowerCase()))].join(", ");
+  const childId = flagRequest(
+    requestId,
+    { type: "incorrect", reason: "unrequested", itemIds: needed.map((i) => i.id), extraItems: [], note: `Received ${unwanted}, which wasn't requested` },
+    actor,
+  );
+  dispatch(childId, actor, "initial");
+  return childId;
 }
 
 /** Creates escalation events and notifications for requests that crossed a window. Safe to call often. */

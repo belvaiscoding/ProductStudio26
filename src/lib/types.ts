@@ -6,7 +6,7 @@ export type RequestStatus =
 export type FlagType = "incorrect" | "need_more";
 
 /** Why a nurse or doctor flagged a received set. `wrong_patient` quarantines the documents. */
-export type FlagReason = "wrong_patient" | "wrong_dates" | "missing_pages" | "unreadable" | "missing_items" | "other";
+export type FlagReason = "wrong_patient" | "wrong_dates" | "missing_pages" | "unreadable" | "missing_items" | "unrequested" | "other";
 
 export interface User {
   id: string;
@@ -206,4 +206,14 @@ export interface AccessGrant {
   grantedById: string | null;
   grantedAt: number;
   note: string | null;
+}
+
+/** A person at another hospital who signed up to answer requests through the secure portal. */
+export interface PortalAccount {
+  id: string;
+  name: string;
+  email: string;
+  organization: string | null;
+  passwordHash: string;
+  createdAt: number;
 }

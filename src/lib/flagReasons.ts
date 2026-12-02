@@ -18,6 +18,7 @@ export const FLAG_REASONS: FlagReasonMeta[] = [
   { id: "missing_pages", label: "Missing pages", hint: "Cut off or incomplete", type: "need_more", scope: "all"},
   { id: "unreadable", label: "Unreadable scan", hint: "Too blurry or dark to use", type: "incorrect", scope: "all"},
   { id: "missing_items", label: "Something we asked for is missing", hint: "A requested record never came", type: "need_more", scope: "gaps"},
+  { id: "unrequested", label: "Received something we didn't ask for", hint: "Records that aren't on the request", type: "incorrect", scope: "gaps"},
   { id: "other", label: "Something else", hint: "Describe it below", type: "need_more", scope: "gaps"},
 ];
 

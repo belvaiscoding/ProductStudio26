@@ -8,6 +8,7 @@ import { AccessRequests, type PendingItem } from "@/components/patients/AccessRe
 import { FlagDialog } from "@/components/patients/FlagDialog";
 import { SharePanel } from "@/components/patients/SharePanel";
 import { ViewDoc } from "@/components/patients/ViewDoc";
+import { AutoRequestButton } from "@/components/patients/AutoRequestButton";
 import { AuditLog } from "@/components/requests/Timeline";
 import { Badge, ButtonLink, Card, CardHeader, FrostPanel, Stamp, StatusChip } from "@/components/ui";
 import { now } from "@/lib/clock";
@@ -192,13 +193,21 @@ export default async function PatientPage({ params, searchParams }: { params: Pr
                     </li>
                   ))}
                   {cov.extras.length > 0 && (
-                    <li className="px-5 py-3">
-                      <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-ink-muted">Also received, not requested</p>
+                    <li className="bg-waiting-wash px-5 py-3">
+                      <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-ink-muted">Received, but not requested</p>
                       <div className="flex flex-wrap gap-1.5">
                         {cov.extras.map((s) => (
                           <DocChip key={s.id} seg={s} doc={docs.get(s.documentId)!} label />
                         ))}
                       </div>
+                      {!r.flagType && (
+                        <div className="mt-3 flex flex-wrap items-center gap-3">
+                          <AutoRequestButton requestId={r.id} />
+                          <p className="min-w-0 flex-1 text-xs text-ink-muted">
+                            {`Asks ${facility.shortName} again for ${cov.gaps.length > 0 ? (cov.gaps.length === 1 ? "the report that's still missing" : `the ${cov.gaps.length} reports that are still missing`) : "the records on the original request"}, using the same signed form.`}
+                          </p>
+                        </div>
+                      )}
                     </li>
                   )}
                 </ul>

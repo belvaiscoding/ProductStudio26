@@ -34,7 +34,7 @@ export function RoleSwitcher({ users, current, theme }: { users: User[]; current
             open && "bg-muted-wash",
             pending && "opacity-60",
           )}
-          aria-label="Switch demo user"
+          aria-label="Switch account"
           aria-haspopup="menu"
           aria-expanded={open}
         >
@@ -49,7 +49,7 @@ export function RoleSwitcher({ users, current, theme }: { users: User[]; current
     >
       {(close) => (
         <div>
-          <p className="text-label px-2.5 pb-1.5 pt-2">View the demo as</p>
+          <p className="text-label px-2.5 pb-1.5 pt-2">Signed in as</p>
           {users.map((u) => (
             <button
               key={u.id}
@@ -101,10 +101,9 @@ export function RoleSwitcher({ users, current, theme }: { users: User[]; current
               onClick={close}
               className="flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-sm text-ink-muted hover:bg-muted-wash hover:text-ink"
             >
-              <Home className="size-4" aria-hidden /> Back to sign-in
+              <Home className="size-4" aria-hidden /> Sign-in page
             </Link>
           </div>
-          <p className="px-2.5 pb-2 text-xs text-ink-muted">Demo only. Real deployments use hospital sign-in.</p>
         </div>
       )}
     </Popover>

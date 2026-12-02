@@ -8,12 +8,17 @@ import type {
   Facility,
   MockEmail,
   Patient,
+  PortalAccount,
   RecordRequest,
   RequestItem,
   Segment,
   StoredDocument,
   User,
 } from "./types";
+
+export const portalAccountByEmail = (email: string) =>
+  get<PortalAccount>("SELECT * FROM portalAccounts WHERE email = :email", { email: email.trim().toLowerCase() });
+export const portalAccountById = (id: string) => get<PortalAccount>("SELECT * FROM portalAccounts WHERE id = :id", { id });
 
 export const users = () => all<User>("SELECT * FROM users ORDER BY role, name");
 export const userById = (id: string) => get<User>("SELECT * FROM users WHERE id = :id", { id });

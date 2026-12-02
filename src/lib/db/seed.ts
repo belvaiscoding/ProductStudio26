@@ -11,12 +11,12 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
 const USERS: User[] = [
-  { id: "u-dana", name: "Dana Brooks", role: "uc", title: "Unit Clerk", unit: "5 West", email: "dana.brooks@mercyridge.example", initials: "DB" },
-  { id: "u-sam", name: "Sam Kim", role: "uc", title: "Unit Clerk (nights)", unit: "5 West", email: "sam.kim@mercyridge.example", initials: "SK" },
-  { id: "u-marcus", name: "Marcus Lee, RN", role: "nurse", title: "Registered Nurse", unit: "5 West", email: "marcus.lee@mercyridge.example", initials: "ML" },
-  { id: "u-jules", name: "Jules Ortiz, RN", role: "nurse", title: "Charge Nurse", unit: "5 West", email: "jules.ortiz@mercyridge.example", initials: "JO" },
-  { id: "u-raman", name: "Dr. Priya Raman", role: "doctor", title: "Hospitalist", unit: "Hospital Medicine", email: "priya.raman@mercyridge.example", initials: "PR" },
-  { id: "u-hart", name: "Dr. Owen Hart", role: "doctor", title: "General Surgery", unit: "Surgery", email: "owen.hart@mercyridge.example", initials: "OH" },
+  { id: "u-dana", name: "Dana Brooks", role: "uc", title: "Unit Clerk", unit: "5 West", email: "dana.brooks@mercyridge.org", initials: "DB" },
+  { id: "u-sam", name: "Sam Kim", role: "uc", title: "Unit Clerk (nights)", unit: "5 West", email: "sam.kim@mercyridge.org", initials: "SK" },
+  { id: "u-marcus", name: "Marcus Lee, RN", role: "nurse", title: "Registered Nurse", unit: "5 West", email: "marcus.lee@mercyridge.org", initials: "ML" },
+  { id: "u-jules", name: "Jules Ortiz, RN", role: "nurse", title: "Charge Nurse", unit: "5 West", email: "jules.ortiz@mercyridge.org", initials: "JO" },
+  { id: "u-raman", name: "Dr. Priya Raman", role: "doctor", title: "Hospitalist", unit: "Hospital Medicine", email: "priya.raman@mercyridge.org", initials: "PR" },
+  { id: "u-hart", name: "Dr. Owen Hart", role: "doctor", title: "General Surgery", unit: "Surgery", email: "owen.hart@mercyridge.org", initials: "OH" },
 ];
 
 export function seedDatabase() {
@@ -45,18 +45,18 @@ export function seedDatabase() {
   for (const f of facilities) insert("facilities", { ...f, verifiedAt: verified });
 
   const contacts = [
-    ["c-janelle", "f-stagnes", "Janelle Nguyen", "Release of Information Specialist", "Health Information Mgmt", "jnguyen@stagnes.example", "(217) 555-0188", 1],
-    ["c-carlos", "f-stagnes", "Carlos Medina", "Unit Clerk", "4 North Surgical", "cmedina@stagnes.example", "(217) 555-0161", 0],
-    ["c-stagnes-roi", "f-stagnes", "HIM Records Desk", "Shared inbox", "Health Information Mgmt", "roi@stagnes.example", "(217) 555-0100", 0],
-    ["c-ben", "f-lakeshore", "Ben Adler", "HIM Coordinator", "Medical Records", "badler@lakeshoreheart.example", "(309) 555-0123", 1],
-    ["c-maya", "f-lakeshore", "Maya Torres", "Unit Clerk", "Cath Lab", "mtorres@lakeshoreheart.example", "(309) 555-0177", 0],
-    ["c-briar-records", "f-briar", "Medical Records", "Shared inbox", "Medical Records", "records@briarvalley.example", "(217) 555-0199", 1],
-    ["c-kendra", "f-briar", "Kendra Ross", "Records Supervisor", "Medical Records", "kross@briarvalley.example", "(217) 555-0145", 0],
-    ["c-ana", "f-northgate", "Ana Ruiz", "Records & Front Office Lead", "Front Office", "aruiz@northgate.example", "(217) 555-0112", 1],
-    ["c-renee", "f-hollis", "Renee Park", "HIM Specialist", "Health Information Mgmt", "rpark@hollis.example", "(309) 555-0150", 1],
-    ["c-derek", "f-hollis", "Derek Shaw", "Unit Clerk", "3 East Medical", "dshaw@hollis.example", "(309) 555-0156", 0],
-    ["c-tom", "f-riverside", "Tom Becker", "Imaging Records", "Film Library", "tbecker@riversideimaging.example", "(217) 555-0130", 1],
-    ["c-lena", "f-cedar", "Lena Fischer", "Medical Records", "Records", "lfischer@cedarpoint.example", "(217) 555-0108", 1],
+    ["c-janelle", "f-stagnes", "Janelle Nguyen", "Release of Information Specialist", "Health Information Mgmt", "jnguyen@stagnes.org", "(217) 555-0188", 1],
+    ["c-carlos", "f-stagnes", "Carlos Medina", "Unit Clerk", "4 North Surgical", "cmedina@stagnes.org", "(217) 555-0161", 0],
+    ["c-stagnes-roi", "f-stagnes", "HIM Records Desk", "Shared inbox", "Health Information Mgmt", "roi@stagnes.org", "(217) 555-0100", 0],
+    ["c-ben", "f-lakeshore", "Ben Adler", "HIM Coordinator", "Medical Records", "badler@lakeshoreheart.org", "(309) 555-0123", 1],
+    ["c-maya", "f-lakeshore", "Maya Torres", "Unit Clerk", "Cath Lab", "mtorres@lakeshoreheart.org", "(309) 555-0177", 0],
+    ["c-briar-records", "f-briar", "Medical Records", "Shared inbox", "Medical Records", "records@briarvalley.org", "(217) 555-0199", 1],
+    ["c-kendra", "f-briar", "Kendra Ross", "Records Supervisor", "Medical Records", "kross@briarvalley.org", "(217) 555-0145", 0],
+    ["c-ana", "f-northgate", "Ana Ruiz", "Records & Front Office Lead", "Front Office", "aruiz@northgate.org", "(217) 555-0112", 1],
+    ["c-renee", "f-hollis", "Renee Park", "HIM Specialist", "Health Information Mgmt", "rpark@hollis.org", "(309) 555-0150", 1],
+    ["c-derek", "f-hollis", "Derek Shaw", "Unit Clerk", "3 East Medical", "dshaw@hollis.org", "(309) 555-0156", 0],
+    ["c-tom", "f-riverside", "Tom Becker", "Imaging Records", "Film Library", "tbecker@riversideimaging.org", "(217) 555-0130", 1],
+    ["c-lena", "f-cedar", "Lena Fischer", "Medical Records", "Records", "lfischer@cedarpoint.org", "(217) 555-0108", 1],
   ] as const;
   for (const [id, facilityId, name, title, department, email, phone, isPrimary] of contacts) {
     insert("contacts", { id, facilityId, name, title, department, email, phone, isPrimary, verifiedAt: verified });
@@ -70,6 +70,19 @@ export function seedDatabase() {
     { id: "p-liu", mrn: "MR-215033", firstName: "Grace", lastName: "Liu", dob: "1991-05-09", sex: "F", room: "516", unit: "5 West", admittedAt: ago(52), reason: "Post-op wound infection", attendingId: "u-hart", historyNote: "Laparoscopic appendectomy at St. Agnes, Oct 2026"},
     { id: "p-jensen", mrn: "MR-176904", firstName: "Harold", lastName: "Jensen", dob: "1945-09-18", sex: "M", room: "510", unit: "5 West", admittedAt: ago(80), reason: "Fall with head strike", attendingId: "u-raman", historyNote: "Admitted to Hollis Memorial, March 2026"},
     { id: "p-vega", mrn: "MR-219876", firstName: "Marisol", lastName: "Vega", dob: "1974-02-17", sex: "F", room: "518", unit: "5 West", admittedAt: ago(6), reason: "Abdominal pain, possible incisional hernia", attendingId: "u-raman", historyNote: "Open abdominal surgery at St. Agnes, about 2021"},
+    { id: "p-rahman", mrn: "MR-220114", firstName: "Nadia", lastName: "Rahman", dob: "1988-04-03", sex: "F", room: "505", unit: "5 West", admittedAt: ago(58), reason: "Acute cholecystitis", attendingId: "u-hart", historyNote: "Laparoscopic appendectomy at Cedar Point, May 2024"},
+    { id: "p-pruitt", mrn: "MR-181377", firstName: "Walter", lastName: "Pruitt", dob: "1950-12-08", sex: "M", room: "507", unit: "5 West", admittedAt: ago(26), reason: "COPD exacerbation", attendingId: "u-raman", historyNote: "Pulmonology follow-up at Hollis Memorial"},
+    { id: "p-okafor", mrn: "MR-222481", firstName: "Amara", lastName: "Okafor", dob: "1996-08-21", sex: "F", room: "511", unit: "5 West", admittedAt: ago(19), reason: "Diabetic ketoacidosis", attendingId: "u-raman", historyNote: "Type 1 diabetes, followed at Northgate Family Clinic"},
+    { id: "p-calloway", mrn: "MR-190652", firstName: "Dennis", lastName: "Calloway", dob: "1963-06-11", sex: "M", room: "513", unit: "5 West", admittedAt: ago(33), reason: "Cellulitis, left leg", attendingId: "u-raman", historyNote: "Vein stripping at Briar Valley, 2022"},
+    { id: "p-tran", mrn: "MR-216309", firstName: "Priscilla", lastName: "Tran", dob: "1979-10-27", sex: "F", room: "514", unit: "5 West", admittedAt: ago(12), reason: "Pyelonephritis", attendingId: "u-raman", historyNote: null},
+    { id: "p-mackenzie", mrn: "MR-173920", firstName: "Gordon", lastName: "Mackenzie", dob: "1948-02-05", sex: "M", room: "515", unit: "5 West", admittedAt: ago(21), reason: "Atrial fibrillation with rapid rate", attendingId: "u-raman", historyNote: "Ablation at Lakeshore Heart Institute, 2023"},
+    { id: "p-haddad", mrn: "MR-208845", firstName: "Yasmin", lastName: "Haddad", dob: "1985-01-19", sex: "F", room: "517", unit: "5 West", admittedAt: ago(70), reason: "Small bowel resection, recovering", attendingId: "u-hart", historyNote: "Crohn's disease, followed at St. Agnes"},
+    { id: "p-ibarra", mrn: "MR-195538", firstName: "Leonard", lastName: "Ibarra", dob: "1957-09-30", sex: "M", room: "519", unit: "5 West", admittedAt: ago(15), reason: "Community-acquired pneumonia", attendingId: "u-raman", historyNote: null},
+    { id: "p-whitcomb", mrn: "MR-168204", firstName: "Josephine", lastName: "Whitcomb", dob: "1939-11-14", sex: "F", room: "521", unit: "5 West", admittedAt: ago(46), reason: "Hip fracture, post-op day 2", attendingId: "u-hart", historyNote: "Lives at Cedar Point senior residence"},
+    { id: "p-beaumont", mrn: "MR-212960", firstName: "Andre", lastName: "Beaumont", dob: "1972-03-26", sex: "M", room: "522", unit: "5 West", admittedAt: ago(8), reason: "Cirrhosis with GI bleed", attendingId: "u-raman", historyNote: "Hepatology at Hollis Memorial"},
+    { id: "p-zhou", mrn: "MR-224017", firstName: "Mei-Ling", lastName: "Zhou", dob: "1993-07-04", sex: "F", room: "523", unit: "5 West", admittedAt: ago(5), reason: "Acute appendicitis", attendingId: "u-hart", historyNote: null},
+    { id: "p-oyelaran", mrn: "MR-199173", firstName: "Samuel", lastName: "Oyelaran", dob: "1966-05-16", sex: "M", room: "524", unit: "5 West", admittedAt: ago(11), reason: "Chest pain, observation", attendingId: "u-raman", historyNote: "Stress test at Lakeshore Heart Institute, 2025"},
+    { id: "p-lindqvist", mrn: "MR-185726", firstName: "Beatrice", lastName: "Lindqvist", dob: "1952-08-09", sex: "F", room: "525", unit: "5 West", admittedAt: ago(38), reason: "Syncope, work-up in progress", attendingId: "u-raman", historyNote: null},
   ];
   for (const p of patients) insert("patients", { ...p });
   const P = Object.fromEntries(patients.map((p) => [p.id, p])) as Record<string, Patient>;
@@ -235,7 +248,50 @@ export function seedDatabase() {
   setSetting("failNextSend", "1");
   dispatch(fernandezReq, U["u-dana"], "initial", { at: ago(0.8) });
 
-  // Marisol Vega has no request yet: she's the live "new request"demo.
+  // Nadia Rahman: Cedar Point sent an unrelated lab panel and never sent the pathology report.
+  const rahmanItems = [
+    { recordType: "operative_report", dateFrom: "2024-01-01", dateTo: "2024-12-31", note: "Appendectomy, May 2024"},
+    { recordType: "pathology_report", dateFrom: "2024-01-01", dateTo: "2024-12-31"},
+  ];
+  const rahmanReq = createRequest(
+    { patientId: "p-rahman", facilityId: "f-cedar", contactId: "c-lena", orderingDoctorId: "u-hart", nurseId: "u-marcus", orderNote: "Prior appendectomy at Cedar Point: op report and pathology.", items: rahmanItems, umrf: umrf("p-rahman", "f-cedar", rahmanItems, "u-hart", ago(30)) },
+    U["u-dana"],
+    { at: ago(30), send: true },
+  );
+  markOpened(repo.requestById(rahmanReq)!.token, { at: ago(27) });
+  const cedar = repo.facilityById("f-cedar")!;
+  recordSubmission(
+    repo.requestById(rahmanReq)!.token,
+    classify([
+      pdf("CedarPoint_OpReport_2024-05-12.pdf", clinicalPdf({ recordType: "operative_report", facility: cedar, patient: P["p-rahman"], date: "2024-05-12", procedure: "laparoscopic appendectomy", author: "Dr. Alan Whitaker, MD"})),
+      pdf("CedarPoint_Labs_2024-05-11.pdf", clinicalPdf({ recordType: "lab_results", facility: cedar, patient: P["p-rahman"], date: "2024-05-11", procedure: "", author: "Dr. Sofia Marchetti, MD"})),
+    ]),
+    { name: "Lena Fischer", note: "" },
+    { at: ago(22) },
+  );
+  fileAll(rahmanReq, U["u-dana"], ago(20));
+
+  // Everyone else on the unit: a full census. Dana, Sam and the nurses see most of them; a few belong to other teams.
+  const census: [string, string[]][] = [
+    ["p-rahman", ["u-dana", "u-sam", "u-marcus"]],
+    ["p-pruitt", ["u-dana", "u-marcus"]],
+    ["p-okafor", ["u-dana", "u-jules"]],
+    ["p-calloway", ["u-dana", "u-sam", "u-marcus"]],
+    ["p-tran", ["u-dana", "u-jules"]],
+    ["p-mackenzie", ["u-dana", "u-marcus"]],
+    ["p-haddad", ["u-dana", "u-sam", "u-jules"]],
+    ["p-ibarra", ["u-jules"]],
+    ["p-whitcomb", ["u-marcus"]],
+    ["p-beaumont", ["u-jules"]],
+    ["p-zhou", ["u-marcus"]],
+    ["p-oyelaran", ["u-jules"]],
+    ["p-lindqvist", ["u-marcus"]],
+  ];
+  for (const [patientId, team] of census) {
+    for (const userId of [P[patientId].attendingId, ...team]) grantAccess(patientId, userId, null, { at: P[patientId].admittedAt });
+  }
+
+  // Marisol Vega has no request yet.
   for (const userId of ["u-dana", "u-raman", "u-marcus"]) grantAccess("p-vega", userId, null, { at: ago(6) });
 
   run("UPDATE notifications SET readAt = at WHERE at < :cutoff", { cutoff: ago(3) });

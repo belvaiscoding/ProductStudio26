@@ -7,7 +7,7 @@ export const STATUS_META: Record<RequestStatus, { label: string; tone: Tone; hin
   draft: { label: "Ready to send", tone: "muted", hint: "Prepared but not sent yet" },
   send_failed: { label: "Send failed", tone: "rose", hint: "Delivery did not go through" },
   sent: { label: "Sent", tone: "periwinkle", hint: "Delivered, not opened yet" },
-  opened: { label: "Opened by HSP2", tone: "violet", hint: "They've seen it and are gathering records" },
+  opened: { label: "Opened", tone: "violet", hint: "They've seen it and are gathering records" },
   records_sent: { label: "Records sent", tone: "waiting", hint: "Arrived, waiting for label review" },
   filed: { label: "Filed", tone: "filed", hint: "On the patient page" },
 };

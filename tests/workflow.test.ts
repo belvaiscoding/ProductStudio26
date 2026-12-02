@@ -1,6 +1,6 @@
 /**
  * Workflow checks for patient search, care-team access requests, and wrong-records flags.
- * Run with `npm test`. It runs inside .test-run/ so it never touches your demo database in data/.
+ * Run with `npm test`. It runs inside .test-run/ so it never touches the real database in data/.
  */
 import assert from "node:assert/strict";
 import type { DatabaseSync } from "node:sqlite";
@@ -8,7 +8,7 @@ import { db } from "../src/lib/db";
 import { flagReasonMeta, isQuarantined } from "../src/lib/flagReasons";
 import * as repo from "../src/lib/repo";
 import { searchPatients } from "../src/lib/search";
-import { decideAccess, flagRequest, grantAccess, requestAccess } from "../src/lib/workflow";
+import { autoRequestCorrect, checkPortalLogin, createPortalAccount, decideAccess, flagRequest, grantAccess, requestAccess } from "../src/lib/workflow";
 import type { User } from "../src/lib/types";
 
 let passed = 0;
@@ -52,7 +52,9 @@ check("no match returns nothing; empty query returns everyone with your patients
   const all = searchPatients("", hart.id);
   assert.equal(all.length, repo.patients().length);
   assert.equal(all[0].member, true, "member patients sort first");
-  assert.equal(all[0].patient.id, "p-liu", "Dr. Hart is only on Grace Liu");
+  const firstOutsider = all.findIndex((h) => !h.member);
+  assert.ok(all.slice(0, firstOutsider).some((h) => h.patient.id === "p-liu"), "Grace Liu is on Dr. Hart's list");
+  assert.ok(all.slice(firstOutsider).every((h) => !h.member), "members come before everyone else");
   assert.equal(all.at(-1)!.member, false);
 });
 
@@ -142,6 +144,33 @@ check("flagging wrong patient quarantines the set and prepares a full follow-up"
   const event = repo.patientEvents("p-liu").find((e) => e.type === "flagged")!;
   assert.match(event.message, /wrong patient/i);
   assert.match(event.message, /hidden from the chart/i);
+});
+
+console.log("Unrequested records");
+check("auto-request asks again for what is missing and sends it right away", () => {
+  const filed = repo.requestsForPatient("p-rahman").find((r) => r.status === "filed")!;
+  assert.ok(filed, "seed has a filed request that includes something unrequested");
+  const childId = autoRequestCorrect(filed.id, dana);
+  const child = repo.requestById(childId)!;
+  assert.equal(child.parentId, filed.id);
+  assert.notEqual(child.status, "draft", "sent immediately, no clerk step");
+  assert.deepEqual(repo.itemsFor(childId).map((i) => i.recordType), ["pathology_report"]);
+  assert.equal(repo.requestById(filed.id)!.flagReason, "unrequested");
+  assert.throws(() => autoRequestCorrect(filed.id, dana), /already been started/);
+});
+check("auto-request refuses when nothing extra was received", () => {
+  const filed = repo.requestsForPatient("p-banks").find((r) => r.status === "records_sent");
+  assert.ok(filed);
+  assert.throws(() => autoRequestCorrect(filed!.id, dana));
+});
+
+console.log("Portal accounts");
+check("accounts sign in with the right password only", () => {
+  const id = createPortalAccount({ name: "Ana Ruiz", email: "Ana.Ruiz@northgate.org", organization: "Northgate", password: "correct horse" });
+  assert.equal(checkPortalLogin("ana.ruiz@northgate.org", "correct horse"), id);
+  assert.equal(checkPortalLogin("ana.ruiz@northgate.org", "wrong"), null);
+  assert.throws(() => createPortalAccount({ name: "Ana", email: "ana.ruiz@northgate.org", password: "another one 1" }), /already an account/);
+  assert.throws(() => createPortalAccount({ name: "Ana", email: "ana2@northgate.org", password: "short" }), /8 characters/);
 });
 
 console.log("Schema");

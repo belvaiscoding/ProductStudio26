@@ -27,25 +27,25 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader
-        title="Mock inbox" subtitle="Every email Serona would send, to Mercy Ridge staff (HSP1) and to the other hospitals (HSP2). Nothing actually leaves the demo."/>
+        title="Inbox" subtitle="Every message Serona has sent or received on your behalf."/>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {(
           [
             ["all", "All"],
-            ["hsp1", "To Mercy Ridge (HSP1)"],
-            ["hsp2", "To other hospitals (HSP2)"],
+            ["hsp2", "Inbox"],
+            ["hsp1", "Sent"],
           ] as const
         ).map(([value, label]) => (
           <Link
             key={value}
             href={href({ side: value === "all"? undefined : value })}
-            className={clsx("rounded-full px-3 py-1.5 text-sm font-medium", side === value ? "bg-violet text-ink": "bg-surface text-ink-muted ring-1 ring-frost-line hover:bg-muted-wash")}
+            className={clsx("rounded-full px-3 py-1.5 text-sm font-medium", side === value ? "bg-violet-solid text-on-solid": "bg-surface text-ink-muted ring-1 ring-frost-line hover:bg-muted-wash")}
           >
             {label}
           </Link>
         ))}
         {request && (
-          <Link href={href({ request: undefined })} className="inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1.5 text-sm text-ink">
+          <Link href={href({ request: undefined })} className="inline-flex items-center gap-1 rounded-full bg-violet-wash px-3 py-1.5 text-sm text-violet">
             {request.code} <X className="size-3.5"/>
           </Link>
         )}
@@ -62,7 +62,6 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                   <span className="shrink-0 text-[11px] text-ink-muted">{ago(e.at, t)}</span>
                 </span>
                 <span className="block truncate text-sm text-ink">{e.subject}</span>
-                <span className="mt-1 inline-block rounded bg-muted-wash px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-ink-muted">{e.side === "hsp1"? "HSP1": "HSP2" }</span>
               </Link>
             </li>
           ))}
@@ -76,7 +75,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                 <dl className="mt-2 space-y-0.5 text-xs text-ink-muted">
                   <div>
                     <dt className="inline">From: </dt>
-                    <dd className="inline text-ink">{selected.fromName} &lt;no-reply@serona.example&gt;</dd>
+                    <dd className="inline text-ink">{selected.fromName} &lt;no-reply@serona.health&gt;</dd>
                   </div>
                   <div>
                     <dt className="inline">To: </dt>
@@ -89,17 +88,17 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
               </div>
               <div className="px-6 py-5">
                 <div className="mb-4 flex items-center gap-2">
-                  <span className="flex size-7 items-center justify-center rounded-control bg-violet text-xs font-bold text-surface">S</span>
+                  <span className="flex size-7 items-center justify-center rounded-control bg-violet-solid text-xs font-bold text-on-solid">S</span>
                   <span className="font-semibold text-violet">Serona</span>
                 </div>
                 <div className="whitespace-pre-line text-sm leading-relaxed text-ink">{selected.body}</div>
                 {selected.ctaHref && (
-                  <Link href={selected.ctaHref} target={selected.ctaHref.startsWith("/r/") ? "_blank": undefined} className="mt-5 inline-flex h-10 items-center rounded-control bg-violet px-5 text-sm font-semibold text-ink hover:opacity-90">
+                  <Link href={selected.ctaHref} target={selected.ctaHref.startsWith("/r/") ? "_blank": undefined} className="mt-5 inline-flex h-10 items-center rounded-control bg-violet-solid px-5 text-sm font-semibold text-on-solid hover:opacity-90">
                     {selected.ctaLabel ?? "Open"}
                   </Link>
                 )}
                 <p className="mt-6 flex items-center gap-1.5 border-t border-frost-line pt-4 text-[11px] text-ink-muted">
-                  <Lock className="size-3"/> Serona never puts full patient details in email. Open the secure link to view.
+                  <Lock className="size-3"/> Patient details are never included in email. Open the secure link to view them.
                 </p>
               </div>
             </div>

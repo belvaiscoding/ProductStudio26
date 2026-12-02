@@ -24,7 +24,7 @@ const jetbrains = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Serona · Outside records, without the fax",
-  description: "Demo: hospital-to-hospital medical record requests with tracking, review, and filing.",
+  description: "Request, track and file patient records from other hospitals over a secure link.",
 };
 
 export async function generateViewport(): Promise<Viewport> {

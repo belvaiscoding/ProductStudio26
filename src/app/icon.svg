@@ -1,11 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <style>
+    .d{display:inline}.n{display:none}
+    @media (prefers-color-scheme: dark){.d{display:none}.n{display:inline}}
+  </style>
   <defs>
-    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F4B9EC"/>
-      <stop offset="0.45" stop-color="#DC4E7E"/>
-      <stop offset="1" stop-color="#A3C9F3"/>
-    </linearGradient>
+    <linearGradient id="l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8ad0"/><stop offset=".55" stop-color="#c58cff"/><stop offset="1" stop-color="#7fb0ff"/></linearGradient>
+    <radialGradient id="g"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#d8b8ff" stop-opacity=".45"/><stop offset="1" stop-color="#8f6aff" stop-opacity="0"/></radialGradient>
   </defs>
-  <rect width="64" height="64" fill="#F5F4F8"/>
-  <circle cx="32" cy="32" r="18" fill="url(#a)"/>
+  <g class="d">
+    <rect width="100" height="100" fill="#f5f4f8"/>
+    <g transform="translate(50 50) scale(.86) translate(-50 -50)">
+      <path d="M50.00 50.00C67.25 37.96 64.25 16.46 50.00 7.00C35.75 16.46 32.75 37.96 50.00 50.00Z" fill="#d26bb0" fill-opacity=".72"/>
+      <path d="M50.00 50.00C70.71 53.68 83.79 36.36 80.41 19.59C63.64 16.21 46.32 29.29 50.00 50.00Z" fill="#7f93ee" fill-opacity=".72"/>
+      <path d="M50.00 50.00C62.04 67.25 83.54 64.25 93.00 50.00C83.54 35.75 62.04 32.75 50.00 50.00Z" fill="#e07fb9" fill-opacity=".72"/>
+      <path d="M50.00 50.00C46.32 70.71 63.64 83.79 80.41 80.41C83.79 63.64 70.71 46.32 50.00 50.00Z" fill="#e58cc6" fill-opacity=".72"/>
+      <path d="M50.00 50.00C32.75 62.04 35.75 83.54 50.00 93.00C64.25 83.54 67.25 62.04 50.00 50.00Z" fill="#9262dc" fill-opacity=".72"/>
+      <path d="M50.00 50.00C29.29 46.32 16.21 63.64 19.59 80.41C36.36 83.79 53.68 70.71 50.00 50.00Z" fill="#c068c4" fill-opacity=".72"/>
+      <path d="M50.00 50.00C37.96 32.75 16.46 35.75 7.00 50.00C16.46 64.25 37.96 67.25 50.00 50.00Z" fill="#8f62d2" fill-opacity=".72"/>
+      <path d="M50.00 50.00C53.68 29.29 36.36 16.21 19.59 19.59C16.21 36.36 29.29 53.68 50.00 50.00Z" fill="#b494e8" fill-opacity=".72"/>
+      <circle cx="50" cy="50" r="6.5" fill="#fff"/>
+    </g>
+  </g>
+  <g class="n">
+    <rect width="100" height="100" fill="#14122b"/>
+    <g transform="translate(50 50) scale(.86) translate(-50 -50)">
+      <path d="M50.00 50.00C67.25 37.96 64.25 16.46 50.00 7.00C35.75 16.46 32.75 37.96 50.00 50.00Z" fill="#b58cff" fill-opacity=".08" stroke="url(#l)" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M50.00 50.00C70.71 53.68 83.79 36.36 80.41 19.59C63.64 16.21 46.32 29.29 50.00 50.00Z" fill="#b58cff" fill-opacity=".08" stroke="url(#l)" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M50.00 50.00C62.04 67.25 83.54 64.25 93.00 50.00C83.54 35.75 62.04 32.75 50.00 50.00Z" fill="#b58cff" fill-opacity=".08" stroke="url(#l)" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M50.00 50.00C46.32 70.71 63.64 83.79 80.41 80.41C83.79 63.64 70.71 46.32 50.00 50.00Z" fill="#b58cff" fill-opacity=".08" stroke="url(#l)" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M50.00 50.00C32.75 62.04 35.75 83.54 50.00 93.00C64.25 83.54 67.25 62.04 50.00 50.00Z" fill="#b58cff" fill-opacity=".08" stroke="url(#l)" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M50.00 50.00C29.29 46.32 16.21 63.64 19.59 80.41C36.36 83.79 53.68 70.71 50.00 50.00Z" fill="#b58cff" fill-opacity=".08" stroke="url(#l)" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M50.00 50.00C37.96 32.75 16.46 35.75 7.00 50.00C16.46 64.25 37.96 67.25 50.00 50.00Z" fill="#b58cff" fill-opacity=".08" stroke="url(#l)" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M50.00 50.00C53.68 29.29 36.36 16.21 19.59 19.59C16.21 36.36 29.29 53.68 50.00 50.00Z" fill="#b58cff" fill-opacity=".08" stroke="url(#l)" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="50" cy="50" r="16" fill="url(#g)"/>
+      <circle cx="50" cy="50" r="5.5" fill="#fff"/>
+    </g>
+  </g>
 </svg>

@@ -86,7 +86,7 @@ export default function StyleguidePage() {
 
         <section>
           <h2 className="font-display text-2xl text-violet">Colour tokens</h2>
-          <p className="mt-1 font-statement text-sm text-ink">Toggle Day / Night in the user menu on any HSP1 page to compare themes.</p>
+          <p className="mt-1 font-statement text-sm text-ink">Toggle Day / Night in the user menu on any signed-in page to compare themes.</p>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {TOKENS.map((t) => (
               <div key={t} className="rounded-panel border border-frost-line bg-surface p-3">

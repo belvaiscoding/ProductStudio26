@@ -24,7 +24,8 @@ export default async function Hsp1Layout({ children }: { children: React.ReactNo
   const offset = clockOffset();
   const patients = new Map(repo.patients().map((p) => [p.id, p]));
   const facilities = new Map(repo.directory().map((f) => [f.id, f]));
-  const demoRequests = repo.allRequests().map((r) => ({
+  const testTools = process.env.SERONA_DEMO_TOOLS === "1";
+  const demoRequests = !testTools ? [] : repo.allRequests().map((r) => ({
     id: r.id,
     code: r.code,
     status: r.status,
@@ -52,7 +53,7 @@ export default async function Hsp1Layout({ children }: { children: React.ReactNo
               <NavLinks />
             </div>
             <HeaderSearch />
-            <Link href="/requests/new" className="pressable inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control bg-violet px-3 text-sm font-semibold text-surface transition-[transform,opacity] duration-[var(--dur-1)] hover:opacity-90">
+            <Link href="/requests/new" className="pressable inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control bg-violet-solid px-3 text-sm font-semibold text-on-solid transition-[transform,opacity] duration-[var(--dur-1)] hover:opacity-90">
               <Plus className="size-4" aria-hidden />
               <span className="hidden sm:inline">New request</span>
             </Link>
@@ -64,13 +65,15 @@ export default async function Hsp1Layout({ children }: { children: React.ReactNo
       <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6">
         <PageTransition>{children}</PageTransition>
       </main>
-      <DemoControls
-        requests={demoRequests}
-        offset={offset}
-        serverNow={now()}
-        windows={escalationSettings()}
-        failArmed={getSetting("failNextSend", "0") === "1"}
-      />
+      {testTools && (
+        <DemoControls
+          requests={demoRequests}
+          offset={offset}
+          serverNow={now()}
+          windows={escalationSettings()}
+          failArmed={getSetting("failNextSend", "0") === "1"}
+        />
+      )}
     </ClockProvider>
   );
 }

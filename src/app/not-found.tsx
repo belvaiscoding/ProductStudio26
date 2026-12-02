@@ -10,10 +10,10 @@ export default function NotFound() {
       <FrostPanel className="relative z-10 max-w-md px-8 py-10">
         <Logo />
         <h1 className="mt-6 font-display text-3xl text-violet">That page doesn&apos;t exist</h1>
-        <p className="mt-2 font-statement text-sm text-ink">It may belong to demo data that was reset. Head back to the requests dashboard.</p>
+        <p className="mt-2 font-statement text-sm text-ink">The link may be old, or the record may have been removed. Head back to the requests dashboard.</p>
         <Link
           href="/requests"
-          className="pressable mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-control bg-violet px-4 text-sm font-medium text-surface hover:opacity-90"
+          className="pressable mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-control bg-violet-solid px-4 text-sm font-medium text-on-solid hover:opacity-90"
         >
           Back to requests
         </Link>

@@ -35,6 +35,12 @@
   --color-waiting: #8f6218;
   --color-quarantine: #7b2e6b;
 
+  /* Filled buttons and badges: a deeper fill so white text always reads, in both themes */
+  --color-violet-solid: #5a3ea3;
+  --color-rose-solid: #b8325a;
+  --color-waiting-solid: #8f6218;
+  --color-on-solid: #ffffff;
+
   /* Washes via color-mix — no extra hex */
   --color-violet-wash: color-mix(in oklab, var(--color-violet) 12%, white);
   --color-rose-wash: color-mix(in oklab, var(--color-rose) 12%, white);
@@ -79,6 +85,10 @@ html[data-theme="night"] {
   --color-filed: #5ed1a5;
   --color-waiting: #e8b860;
   --color-quarantine: #e58bd0;
+
+  --color-violet-solid: #6a4bd0;
+  --color-rose-solid: #c0345f;
+  --color-waiting-solid: #94651a;
 
   --color-violet-wash: color-mix(in oklab, var(--color-violet) 18%, var(--color-surface));
   --color-rose-wash: color-mix(in oklab, var(--color-rose) 18%, var(--color-surface));
@@ -548,3 +558,8 @@ html[data-theme="night"] .aurora__blob {
     animation: none !important;
   }
 }
+
+/* Logo swaps with the theme: soft filled petals by day, glowing outlines at night */
+.logo-night { display: none; }
+html[data-theme="night"] .logo-day { display: none; }
+html[data-theme="night"] .logo-night { display: inline-block; }

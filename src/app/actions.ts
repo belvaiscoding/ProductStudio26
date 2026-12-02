@@ -7,10 +7,14 @@ import { resetDatabase, run, setSetting } from "@/lib/db";
 import { advanceClock, now, resetClock } from "@/lib/clock";
 import * as repo from "@/lib/repo";
 import { currentUser, USER_COOKIE } from "@/lib/session";
+import { GUEST_COOKIE, PORTAL_COOKIE, readSigned, signValue } from "@/lib/portalSession";
 import { THEME_COOKIE, type Theme } from "@/lib/theme";
 import { sampleRecordFiles, sampleUmrf } from "@/lib/samples";
 import { guessMime } from "@/lib/services/storage";
 import {
+  autoRequestCorrect,
+  createPortalAccount,
+  checkPortalLogin,
   createRequest,
   fileRecords,
   flagRequest,
@@ -131,6 +135,16 @@ export async function flagAction(requestId: string, input: { type: FlagType; rea
   }
 }
 
+/** Patient page: ask the other hospital again for what's actually needed, and send it immediately. */
+export async function autoRequestCorrectAction(requestId: string) {
+  const user = await currentUser();
+  const request = repo.requestById(requestId);
+  if (!request || !repo.hasAccess(user.id, request.patientId)) return;
+  const childId = autoRequestCorrect(requestId, user);
+  refresh();
+  redirect(`/requests/${childId}`);
+}
+
 export async function grantAccessAction(patientId: string, userId: string, note: string) {
   const user = await currentUser();
   if (!repo.hasAccess(user.id, patientId)) return;
@@ -161,7 +175,50 @@ export async function markNotificationsRead(ids?: string[]) {
   refresh();
 }
 
-/* ---------- HSP2 secure link (no account) ---------- */
+/* ---------- Secure link for other hospitals ---------- */
+
+const WEEK = 60 * 60 * 24 * 7;
+const TWO_WEEKS = WEEK * 2;
+
+export async function portalSignInAction(token: string, form: FormData): Promise<ActionResult> {
+  if (!repo.requestByToken(token)) return { ok: false, error: "This link is no longer valid." };
+  const id = checkPortalLogin(String(form.get("email") ?? ""), String(form.get("password") ?? ""));
+  if (!id) return { ok: false, error: "That email and password don't match." };
+  (await cookies()).set(PORTAL_COOKIE, signValue(id), { path: "/", sameSite: "lax", httpOnly: true, maxAge: TWO_WEEKS });
+  refresh();
+  return { ok: true };
+}
+
+export async function portalCreateAccountAction(token: string, form: FormData): Promise<ActionResult> {
+  if (!repo.requestByToken(token)) return { ok: false, error: "This link is no longer valid." };
+  try {
+    const id = createPortalAccount({
+      name: String(form.get("name") ?? ""),
+      email: String(form.get("email") ?? ""),
+      organization: String(form.get("organization") ?? ""),
+      password: String(form.get("password") ?? ""),
+    });
+    (await cookies()).set(PORTAL_COOKIE, signValue(id), { path: "/", sameSite: "lax", httpOnly: true, maxAge: TWO_WEEKS });
+  } catch (err) {
+    return { ok: false, error: (err as Error).message };
+  }
+  refresh();
+  return { ok: true };
+}
+
+/** Skips the account for this one link. Remembered in a signed cookie so a page refresh doesn't ask again. */
+export async function portalGuestAction(token: string) {
+  if (!repo.requestByToken(token)) return;
+  const jar = await cookies();
+  const tokens = (readSigned(jar.get(GUEST_COOKIE)?.value)?.split(",") ?? []).filter(Boolean).slice(-9);
+  jar.set(GUEST_COOKIE, signValue([...new Set([...tokens, token])].join(",")), { path: "/", sameSite: "lax", httpOnly: true, maxAge: WEEK });
+  refresh();
+}
+
+export async function portalSignOutAction() {
+  (await cookies()).delete(PORTAL_COOKIE);
+  refresh();
+}
 
 export async function openLinkAction(token: string) {
   if (markOpened(token)) refresh();
@@ -171,19 +228,11 @@ export async function submitRecordsAction(token: string, form: FormData): Promis
   const sender = String(form.get("senderName") ?? "").trim();
   const note = String(form.get("note") ?? "").trim();
   const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
-  const sample = String(form.get("sample") ?? "");
   const request = repo.requestByToken(token);
   if (!request) return { ok: false, error: "This link is no longer valid." };
   if (!sender) return { ok: false, error: "Add your name so the requesting team knows who sent these." };
 
   const incoming: IncomingFile[] = await Promise.all(files.map(async (f) => ({ ...(await readFile(f)), source: "hsp2" as const })));
-  if (sample === "compiled" || sample === "electronic") {
-    const includeIds = JSON.parse(String(form.get("sampleItems") ?? "[]")) as string[];
-    const items = repo.itemsFor(request.id).filter((i) => includeIds.includes(i.id));
-    incoming.push(
-      ...sampleRecordFiles(request, repo.patientById(request.patientId)!, repo.facilityById(request.facilityId)!, items, sample, now()).map((f) => ({ ...f, source: "hsp2" as const })),
-    );
-  }
   if (incoming.length === 0) return { ok: false, error: "Attach at least one PDF or image." };
 
   try {
@@ -195,19 +244,26 @@ export async function submitRecordsAction(token: string, form: FormData): Promis
   return { ok: true };
 }
 
-/* ---------- Demo controls ---------- */
+/* ---------- Internal test tools (only when SERONA_DEMO_TOOLS=1) ---------- */
+
+function assertTestTools() {
+  if (process.env.SERONA_DEMO_TOOLS !== "1") throw new Error("Not available");
+}
 
 export async function demoFastForward(hours: number) {
+  assertTestTools();
   advanceClock(hours);
   refresh();
 }
 
 export async function demoResetClock() {
+  assertTestTools();
   resetClock();
   refresh();
 }
 
 export async function demoSetWindows(openWindowHours: number, responseWindowHours: number) {
+  assertTestTools();
   setSetting("openWindowHours", String(openWindowHours));
   setSetting("responseWindowHours", String(responseWindowHours));
   run("UPDATE requests SET escalatedAt = NULL WHERE status IN ('sent', 'opened')");
@@ -215,22 +271,26 @@ export async function demoSetWindows(openWindowHours: number, responseWindowHour
 }
 
 export async function demoArmFailure(armed: boolean) {
+  assertTestTools();
   setSetting("failNextSend", armed ? "1" : "0");
   refresh();
 }
 
 export async function demoSimulateOpen(requestId: string) {
+  assertTestTools();
   const r = repo.requestById(requestId);
   if (r) markOpened(r.token);
   refresh();
 }
 
 export async function demoSimulateFailure(requestId: string) {
+  assertTestTools();
   simulateFailure(requestId);
   refresh();
 }
 
 export async function demoSimulateRecords(requestId: string, layout: "compiled" | "electronic") {
+  assertTestTools();
   const r = repo.requestById(requestId);
   if (!r || !["sent", "opened", "send_failed"].includes(r.status)) return;
   const items = repo.itemsFor(r.id);
@@ -241,6 +301,7 @@ export async function demoSimulateRecords(requestId: string, layout: "compiled" 
 }
 
 export async function demoReset() {
+  assertTestTools();
   resetDatabase();
   refresh();
   redirect("/requests");

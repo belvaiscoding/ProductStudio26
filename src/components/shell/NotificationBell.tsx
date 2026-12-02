@@ -49,7 +49,7 @@ export function NotificationBell({ items, unread, serverNow }: { items: AppNotif
         >
           <Bell className="size-5" aria-hidden />
           {unread > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose px-1 text-[10px] font-semibold text-surface ring-2 ring-mist">
+            <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-solid px-1 text-[10px] font-semibold text-on-solid ring-2 ring-mist">
               <TickNumber value={String(unread)} />
             </span>
           )}

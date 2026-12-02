@@ -75,10 +75,14 @@ CREATE TABLE IF NOT EXISTS accessRequests (
   reason TEXT NOT NULL, note TEXT, status TEXT NOT NULL DEFAULT 'pending', createdAt INTEGER NOT NULL,
   decidedById TEXT, decidedAt INTEGER
 );
+CREATE TABLE IF NOT EXISTS portalAccounts (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, organization TEXT,
+  passwordHash TEXT NOT NULL, createdAt INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `;
 
-/** Columns added after the first release. Older demo databases get them on next open. */
+/** Columns added after the first release. Older databases get them on next open. */
 function migrate(conn: DatabaseSync) {
   const requestCols = conn.prepare("PRAGMA table_info(requests)").all() as { name: string }[];
   if (!requestCols.some((c) => c.name === "flagReason")) conn.exec("ALTER TABLE requests ADD COLUMN flagReason TEXT");

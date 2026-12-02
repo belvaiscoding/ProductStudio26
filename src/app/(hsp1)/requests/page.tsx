@@ -4,7 +4,8 @@ import { AlertTriangle, CheckCircle2, ChevronRight, Clock, FileStack, Hourglass,
 import { Elapsed } from "@/components/clock";
 import { AccessRequests, type PendingItem } from "@/components/patients/AccessRequests";
 import { QuickAction } from "@/components/requests/QuickAction";
-import { Badge, Card, CardHeader, EmptyState, HeroStat, PageHeader, RouteLine, VerifiedBadge, inputClass } from "@/components/ui";
+import { Badge, Card, CardHeader, EmptyState, HeroStat, PageHeader, RouteLine, VerifiedBadge } from "@/components/ui";
+import { inputClass } from "@/components/styles";
 import { escalationSettings, now } from "@/lib/clock";
 import { coverage } from "@/lib/coverage";
 import { ago, duration } from "@/lib/format";
@@ -53,7 +54,7 @@ export default async function Dashboard() {
       <PageHeader
         eyebrow={`${user.unit} · Outside records`}
         title={`Good ${greeting(t)}, ${greetingName(user.name)}`}
-        subtitle="Every outside-records request for your patients, sorted by how long it's been waiting."/>
+        subtitle="Outside-records requests for your patients, longest wait first."/>
 
       <form action="/patients" role="search" className="relative mb-6">
         <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-muted" aria-hidden />

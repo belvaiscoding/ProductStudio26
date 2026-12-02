@@ -8,7 +8,7 @@ import { Inbox, LayoutDashboard, Users } from "lucide-react";
 const LINKS = [
   { href: "/requests", label: "Requests", icon: LayoutDashboard, match: (p: string) => p === "/requests" || p.startsWith("/requests/") },
   { href: "/patients", label: "Patients", icon: Users, match: (p: string) => p.startsWith("/patients") },
-  { href: "/inbox", label: "Mock inbox", icon: Inbox, match: (p: string) => p.startsWith("/inbox") },
+  { href: "/inbox", label: "Inbox", icon: Inbox, match: (p: string) => p.startsWith("/inbox") },
 ];
 
 export function NavLinks() {

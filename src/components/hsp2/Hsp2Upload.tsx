@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { FileText, FlaskConical, Loader2, Send, Upload, X } from "lucide-react";
+import { FileText, Loader2, Send, Upload, X } from "lucide-react";
 import { openLinkAction, submitRecordsAction } from "@/app/actions";
 import { Card, CardHeader, Label, buttonClass, inputClass } from "@/components/ui";
 import { bytes } from "@/lib/format";
@@ -19,19 +19,16 @@ export function MarkOpened({ token }: { token: string }) {
   return null;
 }
 
-export function Hsp2Upload({ token, defaultSender, items }: { token: string; defaultSender: string; items: { id: string; label: string; range: string }[] }) {
+export function Hsp2Upload({ token, defaultSender }: { token: string; defaultSender: string }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [files, setFiles] = useState<File[]>([]);
   const [drag, setDrag] = useState(false);
   const [sender, setSender] = useState(defaultSender);
   const [note, setNote] = useState("");
-  const [sample, setSample] = useState<"" | "compiled" | "electronic">("");
-  const [sampleItems, setSampleItems] = useState<string[]>(items.map((i) => i.id));
   const [error, setError] = useState<string | null>(null);
 
   const add = (list: FileList | null) => list && setFiles((f) => [...f, ...Array.from(list)]);
-  const total = files.length + (sample ? 1 : 0);
 
   const submit = () => {
     setError(null);
@@ -39,10 +36,6 @@ export function Hsp2Upload({ token, defaultSender, items }: { token: string; def
     fd.set("senderName", sender);
     fd.set("note", note);
     files.forEach((f) => fd.append("files", f));
-    if (sample) {
-      fd.set("sample", sample);
-      fd.set("sampleItems", JSON.stringify(sampleItems));
-    }
     start(async () => {
       const res = await submitRecordsAction(token, fd);
       if (res.ok) {
@@ -54,7 +47,7 @@ export function Hsp2Upload({ token, defaultSender, items }: { token: string; def
 
   return (
     <Card className="mt-5">
-      <CardHeader title="Send the records" subtitle="Upload PDFs or photos. A scanned paper chart as one PDF is fine."/>
+      <CardHeader title="Send the records" subtitle="PDFs or photos are fine. A scanned paper chart can go in as one file."/>
       <div className="space-y-4 p-5">
         <label
           onDragOver={(e) => (e.preventDefault(), setDrag(true))}
@@ -68,7 +61,7 @@ export function Hsp2Upload({ token, defaultSender, items }: { token: string; def
         >
           <Upload className="size-7 text-ink-muted"/>
           <span className="mt-2 text-sm font-medium text-ink">Drop files here or tap to choose</span>
-          <span className="text-xs text-ink-muted">PDF, JPG or PNG · multiple files OK</span>
+          <span className="text-xs text-ink-muted">PDF, JPG or PNG. You can add several files.</span>
           <input type="file" multiple accept="application/pdf,image/*" className="sr-only" onChange={(e) => add(e.target.files)} />
         </label>
 
@@ -87,36 +80,6 @@ export function Hsp2Upload({ token, defaultSender, items }: { token: string; def
           </ul>
         )}
 
-        <div className="rounded-control border border-dashed border-violet-300 bg-violet-wash/50 p-3">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-violet">
-            <FlaskConical className="size-3.5"/> Demo: no files handy?
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {(
-              [
-                ["", "None"],
-                ["compiled", "Scanned paper chart (1 PDF)"],
-                ["electronic", "Separate electronic files"],
-              ] as const
-            ).map(([v, label]) => (
-              <button key={v} type="button" onClick={() => setSample(v)} className={clsx("rounded-full px-3 py-1 text-xs font-medium", sample === v ? "bg-violet-600 text-ink": "bg-surface text-violet ring-1 ring-violet/30 hover:bg-violet-wash")}>
-                {label}
-              </button>
-            ))}
-          </div>
-          {sample && (
-            <div className="mt-3 space-y-1">
-              <p className="text-xs text-violet">Include (uncheck one to demo a gap):</p>
-              {items.map((i) => (
-                <label key={i.id} className="flex items-center gap-2 text-sm text-ink">
-                  <input type="checkbox" className="accent-violet-600" checked={sampleItems.includes(i.id)} onChange={() => setSampleItems((s) => (s.includes(i.id) ? s.filter((x) => x !== i.id) : [...s, i.id]))} />
-                  {i.label} <span className="text-xs text-ink-muted">{i.range}</span>
-                </label>
-              ))}
-            </div>
-          )}
-        </div>
-
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="sender">Your name</Label>
@@ -126,14 +89,14 @@ export function Hsp2Upload({ token, defaultSender, items }: { token: string; def
             <Label htmlFor="note" hint="(optional)">
               Note to the requesting team
             </Label>
-            <input id="note" className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Pathology is still at our reference lab"/>
+            <input id="note" className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Anything we should know, like a report that is still on its way"/>
           </div>
         </div>
 
         {error && <p className="rounded-control bg-rose-wash px-3 py-2 text-sm text-rose">{error}</p>}
 
-        <button type="button" disabled={pending || total === 0 || !sender.trim() || (sample !== ""&& sampleItems.length === 0 && files.length === 0)} onClick={submit} className={clsx(buttonClass("primary", "lg"), "w-full")}>
-          {pending ? <Loader2 className="size-5 animate-spin"/> : <Send className="size-5"/>} Mark records sent
+        <button type="button" disabled={pending || files.length === 0 || !sender.trim()} onClick={submit} className={clsx(buttonClass("primary", "lg"), "w-full")}>
+          {pending ? <Loader2 className="size-5 animate-spin"/> : <Send className="size-5"/>} Send records
         </button>
       </div>
     </Card>

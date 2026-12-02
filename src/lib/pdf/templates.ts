@@ -44,7 +44,7 @@ export interface UmrfInput {
 export function umrfPdf(input: UmrfInput): Buffer {
   const p = new PageBuilder();
   p.band([0.93, 0.95, 0.97], 92);
-  p.text("UNIVERSAL MEDICAL REQUEST FORM", { size: 15, font: "bold", advance: 17 });
+  p.text("UNIVERSAL MEDICAL REQUEST", { size: 22, font: "bold", advance: 22 });
   p.text("Authorization for Use and Disclosure of Protected Health Information", { size: 9.5, color: [0.35, 0.38, 0.42], advance: 13 });
   p.muted(`${input.requester.name} - ${input.requester.address}`);
   p.gap(18);
@@ -104,7 +104,7 @@ export function umrfPdf(input: UmrfInput): Buffer {
   ]);
 
   p.ops.push({ kind: "text", x: p.left, y: 36, text: "Form UMRF-1 (Rev. 03/2025)", size: 7, font: "regular", color: [0.55, 0.57, 0.6] });
-  return buildPdf([p.ops], "Universal Medical Request Form");
+  return buildPdf([p.ops], "Universal Medical Request");
 }
 
 export interface ClinicalDocInput {

@@ -171,7 +171,7 @@ export function NewRequestForm({
         </div>
       </Section>
 
-      <Section n={2} title="Records requested" subtitle="Exactly what the doctor asked for. Received documents are checked against this list.">
+      <Section n={2} title="Records requested" subtitle="What the doctor asked for. Whatever comes back is checked against this list.">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="text-xs text-ink-muted">Quick start:</span>
           {ORDER_PRESETS.map((p) => (
@@ -220,7 +220,7 @@ export function NewRequestForm({
         )}
       </Section>
 
-      <Section n={3} title="Send to" subtitle="Only verified hospitals and contacts. No fax numbers to type.">
+      <Section n={3} title="Send to" subtitle="Verified hospitals and contacts only.">
         {facility ? (
           <div className="rounded-control border border-violet/30 bg-violet-wash/40 p-3">
             <div className="flex items-start justify-between gap-3">
@@ -279,7 +279,7 @@ export function NewRequestForm({
         )}
       </Section>
 
-      <Section n={4} title="Signed release form (UMRF)" subtitle="Snap a photo of the signed paper form, or upload the PDF.">
+      <Section n={4} title="Universal Medical Request form" subtitle="Take a photo of the signed paper form, or upload the PDF.">
         {umrf || useSample ? (
           <div className="flex items-center gap-3 rounded-control border border-filed/30 bg-filed-wash/50 p-3">
             {umrf?.preview ? (
@@ -292,9 +292,9 @@ export function NewRequestForm({
             )}
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-1.5 truncate text-sm font-medium text-ink">
-                <Check className="size-4 text-filed"/> {useSample ? "Sample signed UMRF (generated)": umrf!.file.name}
+                <Check className="size-4 text-filed"/> {useSample ? "Universal Medical Request form (generated)": umrf!.file.name}
               </p>
-              <p className="text-xs text-ink-muted">{useSample ? "Filled in from this request, signed by the patient": umrf!.source === "camera"? "Photo from camera": "Uploaded file" }</p>
+              <p className="text-xs text-ink-muted">{useSample ? "Filled in from this request and signed by the patient": umrf!.source === "camera"? "Photo from camera": "Uploaded file" }</p>
             </div>
             <button type="button" onClick={() => (setUmrf(null), setUseSample(false))} className="rounded p-1 text-ink-muted hover:bg-surface hover:text-ink" aria-label="Remove">
               <X className="size-4"/>
@@ -311,7 +311,7 @@ export function NewRequestForm({
               <input type="file" accept="application/pdf,image/*" className="sr-only" onChange={(e) => onFile(e.target.files?.[0], "upload")} />
             </label>
             <button type="button" onClick={() => setUseSample(true)} className={buttonClass("ghost", "lg")}>
-              <FileSignature className="size-5"/> Use sample form
+              <FileSignature className="size-5"/> Generate the form
             </button>
           </div>
         )}
@@ -340,7 +340,7 @@ function Section({ n, title, subtitle, children }: { n: number; title: string; s
   return (
     <Card className="p-5">
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-violet text-xs font-semibold text-ink">{n}</span>
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-violet-solid text-xs font-semibold text-on-solid">{n}</span>
         <div>
           <h2 className="font-semibold text-ink">{title}</h2>
           {subtitle && <p className="text-sm text-ink-muted">{subtitle}</p>}

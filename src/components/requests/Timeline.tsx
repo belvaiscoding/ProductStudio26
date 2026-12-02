@@ -5,7 +5,7 @@ import type { AuditEvent, EventType, RecordRequest } from "@/lib/types";
 
 const STEPS = [
   { key: "sent", label: "Sent"},
-  { key: "opened", label: "Opened by HSP2"},
+  { key: "opened", label: "Opened"},
   { key: "records_sent", label: "Records sent"},
   { key: "filed", label: "Filed"},
 ] as const;

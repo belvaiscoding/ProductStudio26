@@ -1,6 +1,6 @@
 # Serona: outside records, without the fax
 
-A clickable demo of a portal that replaces faxing for hospital-to-hospital record requests. All patients, staff and hospitals are fake. Email, delivery and document parsing are mocked.
+A portal that replaces faxing for hospital-to-hospital record requests. The seed data (patients, staff, hospitals) is fictional. Email delivery and document parsing are stand-in services; see *Where the real things plug in*.
 
 ## Run it
 
@@ -10,66 +10,65 @@ npm run dev          # http://localhost:3000
 ```
 
 Requires Node 22.5+ (uses the built-in `node:sqlite`). The database seeds itself on first load into `data/`.
-To start over: **Demo controls → Reset demo data**, or stop the server and run `npm run reset`.
+To start over, stop the server and run `npm run reset`.
 
-## How “login” works (demo)
+## Signing in
 
-There is **no password** in this clickable demo. Hospital SSO would replace this later (`src/lib/session.ts`).
+**Mercy Ridge staff** pick their account on the home page (no password yet; hospital SSO replaces this in `src/lib/session.ts`). Start with **Dana Brooks**, unit clerk. Switch accounts from the top-right menu.
 
-1. Open **http://localhost:3000** — branded home screen.
-2. Under **Continue as…**, tap a role (start with **Dana Brooks**, unit clerk).
-3. You land on **`/requests`** (Mercy Ridge portal).
-4. Switch roles anytime from the **top-right avatar menu**. Use **Back to sign-in** to return home.
-5. Other-hospital (HSP2) staff never log in — they open a secure link from the mock inbox (`/r/<token>`).
+**Other hospitals** open the secure link from their email (`/r/<token>`). They land on a page with the requesting hospital's name (no patient details) and can **create an account or sign in** before the request opens. Accounts live in `portalAccounts` (scrypt-hashed passwords, signed session cookie; set `SERONA_SECRET` in production). *Continue without an account* skips it for that one link.
 
 ## The two sides
 
-- **Mercy Ridge (HSP1)**: the requesting unit. Home → pick a role → requests dashboard, new request, timeline, review & file, patient pages, notifications, mock inbox.
-- **Other hospital (HSP2)**: no account. Opens a secure link (`/r/<token>`) from the mock email, sees what's requested and the signed UMRF, uploads records, marks them sent.
+- **Mercy Ridge**: the requesting unit. Requests dashboard, new request, timeline, review & file, patient pages, notifications, inbox.
+- **Other hospital**: secure link, sign in or create an account, see what's requested and the signed Universal Medical Request form, upload records.
 
-Nav: **Requests** · **Patients** · **Mock inbox**. Each role sees their own notifications and only patients they're on the care team for.
+Nav: **Requests** · **Patients** · **Inbox**. In the inbox, *Inbox* and *Sent* split the messages by direction. Each person sees their own notifications and only the patients they're on the care team for.
 
-## A 3-minute demo script
+## A 3-minute walkthrough
 
 1. **Sign in**: on the home page, continue as *Dana Brooks*. Dashboard at `/requests` — active requests sorted by wait time. Raymond Osei is overdue (not opened), Lucía Fernández's send bounced.
 2. **Resend**: click *Resend* on Fernández. Open the request to pick a different verified contact instead.
-3. **New request**: *New request* → Marisol Vega → *Prior abdominal surgery* preset → St. Agnes → *Use sample form* (or *Take photo* on a phone) → Send.
-4. **Be HSP2**: on the request page click *Open HSP2's secure link*. The status flips to *Opened*. Pick *Scanned paper chart*, uncheck one item to create a gap, *Mark records sent*.
+3. **New request**: *New request* → Marisol Vega → *Prior abdominal surgery* preset → St. Agnes → *Generate the form* (or *Take photo* on a phone) → Send.
+4. **Be the other hospital**: on the request page click *Open their secure link*, create an account, and upload a PDF. The status flips to *Opened*, then *Records sent* after you send.
 5. **Review**: back on Mercy Ridge, *Review & file*. Each document has a suggested label and confidence. Correct one if you like, *Confirm all*, *File to patient page*.
 6. **Gap**: the patient page shows each requested item checked off, with the missing one in red.
 7. **Flag**: switch to *Dr. Priya Raman* → *Flag records* → follow-up request is created, pre-filled. Switch back to a clerk and *Send now*.
 8. **Share**: switch to *Dr. Owen Hart*, open Eleanor Whitfield: locked. Switch to anyone on her team → *Share with a teammate*.
 9. **Search**: *Patients* (or the search box in the top bar) → type `3/14/1959`, `whitfield`, or `204318`. Results update as you type. As Dr. Hart, Eleanor shows up under *Not on your care team* with only her name and birth date.
 10. **Request to join**: as Dr. Hart open Eleanor → pick *Consult* → *Request access*. Switch to *Dr. Priya Raman*: the dashboard shows *1 person wants to join a care team* → *Approve*. Hart is on the team and gets an alert.
-11. **Wrong records**: as Dr. Raman open Grace Liu → *Wrong or missing?* → *Wrong patient* → *Flag*. The pages are quarantined (hidden, can't be opened) and a pre-filled follow-up is ready for the clerk.
+11. **Unrequested records**: open Nadia Rahman. Cedar Point sent a lab panel nobody asked for and skipped the pathology report. *Auto-request correct report* sends a follow-up for the missing report straight away, reusing the signed form.
+12. **Wrong records**: as Dr. Raman open Grace Liu → *Wrong or missing?* → *Wrong patient* → *Flag*. The pages are quarantined (hidden, can't be opened) and a pre-filled follow-up is ready for the clerk.
 
 ## Finding patients and joining care teams
 
 - **Search** matches name, birth date (`1959-03-14`, `3/14/1959`, `03-14-1959`, `3/14/59`) and MRN, ignores accents and capitals, and every word you type must match. Patients you're on the team for come first with full details. Everyone else shows **name and birth date only**, enough to confirm it's the right person.
-- **Request to join** replaces the old dead end on a locked patient. The requester picks a reason (one tap), and the whole care team is notified. Anyone on the team can approve or deny from the patient page or their dashboard, and the attending gets a mock email (initials only). If a teammate shares access directly, the open request closes itself.
+- **Request to join** replaces the old dead end on a locked patient. The requester picks a reason (one tap), and the whole care team is notified. Anyone on the team can approve or deny from the patient page or their dashboard, and the attending gets an email (initials only). If a teammate shares access directly, the open request closes itself.
 - **Wrong or missing records** is reason-first. *Wrong patient*, *Wrong dates*, *Missing pages*, *Unreadable scan*, *Something we asked for is missing*, or *Something else*. The reason sets "incorrect" vs "need more" and pre-selects what to ask for again. **Wrong patient** quarantines the received pages: the patient page hides them and `/api/files/<id>` refuses them (the signed UMRF still opens). The corrected records arrive on the follow-up request.
 
 ## Tests
 
 ```bash
-npm test             # search, access requests, flag reasons, schema upgrade
+npm test             # search, access requests, flag reasons, auto-request, portal accounts, schema upgrade
 npm run typecheck
 ```
 
-Tests run in `.test-run/` with their own database, so they never touch your demo data.
+Tests run in `.test-run/` with their own database, so they never touch your real data.
 
-## Demo controls (bottom-right button)
+## Internal test tools (off by default)
+
+Set `SERONA_DEMO_TOOLS=1` to show a bottom-right panel for QA: it fast-forwards the clock and simulates the other hospital. Never set it in production.
 
 | Control | What it does |
 | --- | --- |
 | +1h / +4h / +12h / +24h | Fast-forwards the demo clock. Waiting timers and escalations update. |
 | Escalation windows | Hours before Serona prompts a reminder (not opened / no records after opening). |
-| HSP2 opens | Simulates the other hospital opening the link. |
+| Other hospital opens | Simulates the other hospital opening the link. |
 | Delivery fails | Simulates a bounce on the selected request. |
-| Sends paper-chart scan / electronic files | Simulates HSP2 uploading a sample packet. |
-| Open HSP2's secure link | Opens the no-account HSP2 page. |
+| Sends paper-chart scan / electronic files | Simulates the other hospital uploading a packet. |
+| Open the secure link | Opens the other hospital's page. |
 | Fail the next send | The next send or resend will bounce. |
-| Reset demo data | Re-seeds everything and resets the clock. |
+| Reset data | Re-seeds everything and resets the clock. |
 
 ## Where the real things plug in
 
@@ -77,7 +76,7 @@ Tests run in `.test-run/` with their own database, so they never touch your demo
 | --- | --- | --- |
 | Login / roles | Cookie + user switcher | `src/lib/session.ts` |
 | Who can approve care-team requests | Anyone already on the team | `decideAccess` in `src/lib/workflow.ts` |
-| Email | Rows in `emails` (mock inbox) | `src/lib/services/email.ts` |
+| Email | Rows in `emails` (shown in the Inbox page) | `src/lib/services/email.ts` |
 | Secure-link delivery | Fails only when armed | `src/lib/services/delivery.ts` |
 | Document parsing | Keyword/title heuristics on PDF text, filename fallback | `src/lib/classifier/` (implement `DocumentClassifier`) |
 | File storage | Local `data/uploads` | `src/lib/services/storage.ts` |

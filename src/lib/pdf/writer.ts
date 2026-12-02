@@ -34,7 +34,7 @@ function escapeText(text: string) {
 }
 
 const num = (n: number) => (Math.round(n * 100) / 100).toString();
-const rgb = (c: RGB) => c.map((v) => num(v)).join("");
+const rgb = (c: RGB) => c.map((v) => num(v)).join(" ");
 
 function renderOps(ops: PdfOp[]): string {
   const out: string[] = [];
@@ -61,13 +61,13 @@ export function buildPdf(pages: PdfOp[][], title = "Document"): Buffer {
   const pageObjNums = pages.map((_, i) => firstPageObj + i * 2);
 
   objects[1] = `<< /Type /Catalog /Pages 2 0 R >>`;
-  objects[2] = `<< /Type /Pages /Kids [${pageObjNums.map((n) => `${n} 0 R`).join("")}] /Count ${pages.length} >>`;
+  objects[2] = `<< /Type /Pages /Kids [${pageObjNums.map((n) => `${n} 0 R`).join(" ")}] /Count ${pages.length} >>`;
   const fontRefs = fontKeys
     .map((key, i) => {
       objects[firstFontObj + i] = `<< /Type /Font /Subtype /Type1 /BaseFont /${FONT_NAMES[key].base} /Encoding /WinAnsiEncoding >>`;
       return `/${FONT_NAMES[key].ref} ${firstFontObj + i} 0 R`;
     })
-    .join("");
+    .join(" ");
 
   pages.forEach((ops, i) => {
     const pageNum = pageObjNums[i];
@@ -78,7 +78,7 @@ export function buildPdf(pages: PdfOp[][], title = "Document"): Buffer {
   });
 
   const infoNum = objects.length;
-  objects[infoNum] = `<< /Title (${escapeText(title)}) /Producer (Serona demo) >>`;
+  objects[infoNum] = `<< /Title (${escapeText(title)}) /Producer (Serona) >>`;
 
   let body = "%PDF-1.4\n";
   const offsets: number[] = [];
@@ -162,11 +162,11 @@ export function wrap(text: string, maxChars: number): string[] {
   const lines: string[] = [];
   let line = "";
   for (const word of words) {
-    if ((line + ""+ word).trim().length > maxChars) {
+    if ((line + " " + word).trim().length > maxChars) {
       if (line) lines.push(line);
       line = word;
     } else {
-      line = (line + ""+ word).trim();
+      line = (line + " " + word).trim();
     }
   }
   if (line) lines.push(line);
