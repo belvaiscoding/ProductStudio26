@@ -39,7 +39,7 @@ export function RoleSwitcher({ users, current, theme }: { users: User[]; current
           aria-expanded={open}
         >
           <Avatar initials={current.initials} role={current.role} size="sm" />
-          <span className="hidden max-w-[9rem] leading-tight lg:block">
+          <span className="hidden max-w-[9rem] leading-tight xl:block">
             <span className="block truncate text-sm font-medium text-ink">{current.name}</span>
             <span className="block truncate text-[11px] text-ink-muted">{current.title}</span>
           </span>
