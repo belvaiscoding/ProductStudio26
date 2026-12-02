@@ -36,9 +36,6 @@ export default async function HomePage() {
         <FrostPanel className="px-6 py-8 sm:px-8 sm:py-10">
           <p className="text-label">Serona · Mercy Ridge Medical Center</p>
           <h1 className="mt-3 font-display text-[28px] leading-tight text-violet sm:text-[44px]">Outside records, without the fax.</h1>
-          <p className="mt-4 max-w-md font-statement text-base text-ink sm:text-lg">
-            Mercy Ridge staff sign in on the right. If another hospital sent you a request, use the link in your email.
-          </p>
         </FrostPanel>
 
         <FrostPanel className="overflow-hidden">
