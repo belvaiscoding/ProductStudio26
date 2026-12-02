@@ -1,12 +1,30 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { cookies } from "next/headers";
+import { DATA_DIR } from "./db";
 import { portalAccountById } from "./repo";
 import type { PortalAccount } from "./types";
 
 export const PORTAL_COOKIE = "serona_portal";
 export const GUEST_COOKIE = "serona_portal_guest";
 
-const secret = () => process.env.SERONA_SECRET ?? "serona-local-secret";
+let cachedSecret: string | undefined;
+
+/** SERONA_SECRET if set, otherwise a random key generated once and kept next to the database. */
+function secret() {
+  if (process.env.SERONA_SECRET) return process.env.SERONA_SECRET;
+  if (cachedSecret) return cachedSecret;
+  const file = path.join(DATA_DIR, ".session-secret");
+  try {
+    cachedSecret = fs.readFileSync(file, "utf8").trim();
+  } catch {
+    cachedSecret = randomBytes(32).toString("hex");
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(file, cachedSecret, { mode: 0o600 });
+  }
+  return cachedSecret;
+}
 const sign = (value: string) => createHmac("sha256", secret()).update(value).digest("base64url");
 
 export function signValue(value: string) {

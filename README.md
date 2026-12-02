@@ -16,7 +16,7 @@ To start over, stop the server and run `npm run reset`.
 
 **Mercy Ridge staff** pick their account on the home page (no password yet; hospital SSO replaces this in `src/lib/session.ts`). Start with **Dana Brooks**, unit clerk. Switch accounts from the top-right menu.
 
-**Other hospitals** open the secure link from their email (`/r/<token>`). They land on a page with the requesting hospital's name (no patient details) and can **create an account or sign in** before the request opens. Accounts live in `portalAccounts` (scrypt-hashed passwords, signed session cookie; set `SERONA_SECRET` in production). *Continue without an account* skips it for that one link.
+**Other hospitals** open the secure link from their email (`/r/<token>`). They land on a page with the requesting hospital's name (no patient details) and can **create an account or sign in** before the request opens. Accounts live in `portalAccounts` (scrypt-hashed passwords, signed session cookie; the signing key is `SERONA_SECRET` or, if unset, a random key stored in the data directory). *Continue without an account* skips it for that one link.
 
 ## The two sides
 
